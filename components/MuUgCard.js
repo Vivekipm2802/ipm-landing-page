@@ -23,10 +23,10 @@ export default function MuUgCard({ src = "site", title, text, style }) {
       </div>
       <div className={s.chips}>
         {MU_PROGRAMMES.map((p) => (
-          <a key={p.slug} className={s.chip} href={muHref(p.slug, src)} target="_blank" rel="noopener sponsored">{p.label} ↗</a>
+          <a key={p.slug} className={s.chip} href={`${muHref(p.slug, src)}&c=1`} target="_blank" rel="noopener sponsored" onClick={copy}>{p.label} ↗</a>
         ))}
       </div>
-      <p className={s.fine}>Referral links · you apply on the official Masters&apos; Union site</p>
+      <p className={s.fine}>Tapping a programme copies the code for you · referral links · you apply on the official Masters&apos; Union site</p>
     </aside>
   );
 }
