@@ -3,7 +3,7 @@ import CatSheetLanding from "../components/CatSheetLanding";
 import s from "./CatPlanner.module.css";
 
 const FAQS = [
-  { q: "When will the CAT 2026 response sheet be released?", a: "The IIMs have not announced the date yet. CAT 2026 is on Sunday 29 November 2026. Last year the CAT 2025 response sheet and provisional answer key came out on 4 December 2025, four days after the exam, so expect the CAT 2026 response sheet in the first week of December 2026." },
+  { q: "When will the CAT 2026 response sheet be released?", a: "As per the IIM notice of 2 December 2026, the CAT 2026 response sheet and provisional answer key are released on 3 December 2026 on iimcat.ac.in. Objections can be raised from 8 to 10 December 2026. Last year they came out on 4 December 2025." },
   { q: "How do I download the CAT 2026 response sheet?", a: "Log in at iimcat.ac.in with your CAT user ID and password once the response sheet is released and open the response sheet. It opens from the TCS iON server, so the address starts with https://cdn.digialm.com/ and ends with .html. Save the page, or copy that link." },
   { q: "How do I calculate my CAT score from the response sheet?", a: "Paste your response sheet link into the IPM Careers CAT score calculator. It reads every answer and applies the CAT marking scheme: +3 for a correct answer, -1 for a wrong MCQ and 0 for a wrong TITA or an unattempted question. You get VARC, DILR, QA and a total out of 204 in under a minute." },
   { q: "My response sheet opens inside the portal. How do I get the link?", a: "Press Ctrl + U to view the page source, search for digialm and copy the link that ends with .html. On a phone, use the browser's share or copy-link option on the response sheet page. If that fails, save the page and upload the file in the score calculator." },
@@ -17,10 +17,10 @@ export default function CatResponseSheet2026() {
       path="/cat-response-sheet-2026"
       pageTitle="CAT Response Sheet 2026"
       seoTitle="CAT Response Sheet 2026: Release Date, Download & Score"
-      seoDesc="CAT 2026 response sheet: expected release date, how to download it from iimcat.ac.in, and a free calculator that turns your response sheet link into VARC, DILR, QA and total out of 204."
+      seoDesc="CAT 2026 response sheet out on 3 Dec 2026: how to download it from iimcat.ac.in, and a free calculator that turns your response sheet link into VARC, DILR, QA and total out of 204."
       h1="CAT Response Sheet 2026"
       sub="When it comes out, how to download it, and how to turn it into your exact score in one minute."
-      statusLine="Status: awaited. Expected in the first week of December 2026 (last year: 4 Dec)."
+      statusLine="Release date: 3 December 2026 (IIM notice of 2 Dec). Objections: 8 to 10 Dec."
       alertTitle="Get an email the minute the response sheet is out"
       alertText="We email you as soon as the IIMs release the CAT 2026 response sheet, with a 1-minute score check, then the answer key and result."
       keywords="CAT response sheet 2026, CAT 2026 response sheet, CAT response sheet release date, CAT response sheet download, how to download CAT response sheet, CAT response sheet link, CAT score from response sheet, CAT 2026 score calculator"
@@ -32,8 +32,8 @@ export default function CatResponseSheet2026() {
           <thead><tr><th>Event</th><th>CAT 2026</th><th>Last year (CAT 2025)</th></tr></thead>
           <tbody>
             <tr><td>Exam</td><td>29 Nov 2026</td><td>30 Nov 2025</td></tr>
-            <tr><td>Response sheet + provisional answer key</td><td>Awaited (first week of Dec expected)</td><td>4 Dec 2025</td></tr>
-            <tr><td>Objection window</td><td>Awaited</td><td>8 to 10 Dec 2025 (₹1,500 per question)</td></tr>
+            <tr><td>Response sheet + provisional answer key</td><td>3 Dec 2026</td><td>4 Dec 2025</td></tr>
+            <tr><td>Objection window</td><td>8 to 10 Dec 2026</td><td>8 to 10 Dec 2025 (₹1,500 per question)</td></tr>
           </tbody>
         </table>
       </div>

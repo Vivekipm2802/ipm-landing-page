@@ -10,7 +10,7 @@ const smallLink = { color: "#cfc9bf", textDecoration: "underline", textUnderline
 
 const EXAM_START = new Date("2026-11-28T00:00:00+05:30").getTime(); // day before the exam
 const SLOT1_END = new Date("2026-11-29T10:30:00+05:30").getTime();
-const ANALYSIS_END = new Date("2026-12-04T00:00:00+05:30").getTime(); // response sheet expected around then
+const ANALYSIS_END = new Date("2026-12-02T23:00:00+05:30").getTime(); // response sheet out on 3 Dec: point everyone at the score calculator
 
 export default function ScoreCheckLink({ style }) {
   const [phase, setPhase] = useState("calc");
