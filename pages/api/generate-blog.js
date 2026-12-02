@@ -146,6 +146,9 @@ export default async function handler(req, res) {
       if (error) throw error;
       if (!row) throw new Error('blog_topic_pool is empty — seed it first.');
       topic = row.topic; category = row.category; angle = row.angle; topicId = row.id;
+      // Claim the topic now (not after publishing): on 1 Jun 2026 several runs picked the same
+      // topic before any of them finished, which published 5 copies of one article.
+      await supabaseAdmin.from('blog_topic_pool').update({ last_used_at: new Date().toISOString() }).eq('id', row.id);
     }
 
     // 2. Pull a small context: existing blog slugs + tags for internal linking
@@ -242,6 +245,20 @@ Now write the JSON object per the schema in the system prompt.
     const ASHUTOSH_CATEGORIES = new Set(['IPMAT', 'IIM News', 'Boards', 'Govt Exams']);
     const author_slug = ASHUTOSH_CATEGORIES.has(category) ? 'ashutosh-mishra' : 'vivek-arora';
 
+    // 5c. Duplicate guard (added 2 Dec 2026). Near-identical published titles were being published
+    //     again and again (5 copies of one syllabus post, 5 of a to-do-list post). If the new title
+    //     shares most of its words with a published one, save it as a draft for review instead.
+    const STOP = new Set(['the','and','for','your','you','with','how','what','why','from','into','this','that','are','is','to','of','in','a','an','on','vs','2025','2026','2027','2028','ipmat','iim','iims']);
+    const words = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)));
+    // Different institute, exam or year = different article (e.g. IIM Indore vs IIM Rohtak placements).
+    const ENT = new Set(['indore','rohtak','jammu','bodh','gaya','ranchi','shillong','amritsar','sirmaur','bangalore','lucknow','kozhikode','mumbai','nagpur','jipmat','npat','christ','symbiosis','set','cuet','cat','nirma','ifmr','nalsar','tapmi','iift','ashoka','krea','flame','jodhpur','bba','bms','class','11','12','2026','2027','2028','2029']);
+    const ents = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => ENT.has(w)));
+    const sameEnts = (a, b) => { const A = ents(a), B = ents(b); if (A.size !== B.size) return false; for (const w of A) if (!B.has(w)) return false; return true; };
+    const overlap = (a, b) => { if (!sameEnts(a, b)) return 0; const A = words(a), B = words(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
+    const { data: published } = await supabaseAdmin.from('blogs').select('slug, title').eq('status', 'published');
+    let duplicateOf = null;
+    for (const b of published || []) { if (overlap(blog.title, b.title) >= 0.75) { duplicateOf = b.slug; break; } }
+
     // 6. Slug + insert
     const slug = `${slugify(blog.title)}-${randSuffix()}`;
     const insertRow = {
@@ -263,8 +280,8 @@ Now write the JSON object per the schema in the system prompt.
       schema_org:      null,                       // reader page builds JSON-LD on the fly
       internal_links:  null,
       author_slug,                                  // E-E-A-T — real Person author for schema.org
-      status:          'published',
-      published_at:    new Date().toISOString(),
+      status:          duplicateOf ? 'draft' : 'published',
+      published_at:    duplicateOf ? null : new Date().toISOString(),
     };
 
     const { data: inserted, error: insErr } = await supabaseAdmin
@@ -288,7 +305,7 @@ Now write the JSON object per the schema in the system prompt.
       .insert({
         kind: 'blog_generate',
         status: 'ok',
-        payload: { topic, category, angle, slug: inserted.slug, ms: Date.now() - t0 },
+        payload: { topic, category, angle, slug: inserted.slug, duplicateOf, ms: Date.now() - t0 },
       })
       .select('id')
       .single();
