@@ -90,6 +90,7 @@ export default function CatScoreCalculator() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [boardLoading, setBoardLoading] = useState(true);
   const [count, setCount] = useState(0);
+  const [slots, setSlots] = useState([]);
   const [helpOpen, setHelpOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -104,6 +105,7 @@ export default function CatScoreCalculator() {
       const res = await axios.get("/api/cat-leaderboard");
       setLeaderboard(res?.data?.leaderboard ?? []);
       if (typeof res?.data?.count === "number") setCount(res.data.count);
+      if (Array.isArray(res?.data?.slots)) setSlots(res.data.slots);
     } catch {
       setLeaderboard([]);
     } finally {
@@ -275,8 +277,8 @@ export default function CatScoreCalculator() {
         <link rel="icon" href="/favicon_ipm.svg" />
       </Head>
       <NextSeo
-        title="CAT Score Calculator 2026 from Response Sheet + Percentile"
-        description="Paste your CAT 2026 response sheet link and get VARC, DILR, QA and total out of 204, your estimated percentile and rank among students. Free, no login. Works the day the response sheet is out."
+        title="CAT Score Calculator 2026 LIVE: Response Sheet Out, Check Score Now"
+        description="CAT 2026 response sheet is out. Paste your link and get VARC, DILR, QA and total out of 204, your rank among students and slot-wise average scores. Free, no login, takes 1 minute."
         canonical={PAGE_URL}
         openGraph={{
           url: PAGE_URL,
@@ -315,13 +317,13 @@ export default function CatScoreCalculator() {
         ) : (
           <section className={c.hero}>
             <div className={c.left}>
-              <div className={c.eyebrow}>CAT 2026 · Free · No login</div>
+              <div className={c.eyebrow}>🔴 LIVE · Response sheet out · Free · No login</div>
               <h1 className={c.title}>CAT 2026 Score Calculator</h1>
               <p className={c.sub}>Paste your response sheet link. Get your VARC, DILR, QA and total score out of {MAX_SCORE} in under a minute.</p>
               <ol className={c.steps}>
                 <li className={c.step}>
                   <span className={c.stepNum}>1</span>
-                  <div className={c.stepText}><b>Open your response sheet</b><span>Log in at <a href={CAT_SITE} target="_blank" rel="noopener noreferrer">iimcat.ac.in</a> once it is released</span></div>
+                  <div className={c.stepText}><b>Open your response sheet</b><span>Log in at <a href={CAT_SITE} target="_blank" rel="noopener noreferrer">iimcat.ac.in</a>. It is out now.</span></div>
                 </li>
                 <li className={c.step}>
                   <span className={c.stepNum}>2</span>
@@ -339,6 +341,15 @@ export default function CatScoreCalculator() {
                 <div className={c.counter}>
                   <span className={c.counterLabel}>Total submissions</span>
                   <span className={c.counterNum}>{count.toLocaleString("en-IN")}</span>
+                </div>
+              )}
+              {slots.length > 0 && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "-4px 0 14px" }} aria-label="Slot-wise average scores so far">
+                  {slots.map((s) => (
+                    <span key={s.slot} style={{ fontSize: 12.5, padding: "5px 10px", borderRadius: 999, background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#e8e2d6" }}>
+                      Slot {s.slot}: avg <b>{s.avg}</b> · top <b>{s.top}</b>
+                    </span>
+                  ))}
                 </div>
               )}
 
@@ -390,11 +401,6 @@ export default function CatScoreCalculator() {
               )}
 
               <p className={c.fine}>Free. Your phone and email are never shown publicly.</p>
-              {!notifyOpen && (
-                <button type="button" className={c.notifyLink} onClick={() => setNotifyOpen(true)}>
-                  Response sheet not out yet? Get an email the minute it is →
-                </button>
-              )}
               <a href="/cat-2026-analysis" className={c.notifyLink} style={{ marginTop: 4, color: "#cfc9bf", fontWeight: 500 }}>Just wrote CAT? See your expected percentile from attempts →</a>
               {notifyOpen && (
                 <div style={{ marginTop: 16 }}>
