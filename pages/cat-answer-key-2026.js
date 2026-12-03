@@ -3,7 +3,7 @@ import CatSheetLanding from "../components/CatSheetLanding";
 import s from "./CatPlanner.module.css";
 
 const FAQS = [
-  { q: "When will the CAT 2026 answer key be released?", a: "As per the IIM notice of 2 December 2026, the CAT 2026 provisional answer key comes out with the response sheet on 3 December 2026 on iimcat.ac.in, and objections can be raised from 8 to 10 December 2026. Last year the key came out on 4 December 2025." },
+  { q: "Is the CAT 2026 answer key out?", a: "Yes. The CAT 2026 provisional answer key was released with the response sheet on 3 December 2026 on iimcat.ac.in. Objections can be raised from 8 to 10 December 2026. Last year the key came out on 4 December 2025." },
   { q: "How do I check my score with the CAT answer key?", a: "Paste your CAT 2026 response sheet link into the IPM Careers score calculator. It matches every answer against the answer key and gives your VARC, DILR, QA and total out of 204, with correct, wrong and unattempted counts." },
   { q: "What happens if the answer key changes after objections?", a: "Your saved report link on IPM Careers re-scores itself with the final official key once it is released, so you do not need to check again." },
   { q: "How do I raise an objection to the CAT answer key?", a: "Objections are raised on the CAT website during the window announced with the provisional key. For CAT 2025 the window ran from 8 to 10 December 2025 and the fee was ₹1,500 per question, refunded only if the objection was accepted. Check the CAT 2026 notice for this year's dates and fee." },
@@ -16,16 +16,30 @@ export default function CatAnswerKey2026() {
     <CatSheetLanding
       path="/cat-answer-key-2026"
       pageTitle="CAT Answer Key 2026"
-      seoTitle="CAT Answer Key 2026: Release Date, Objections & Score Check"
-      seoDesc="CAT 2026 answer key out on 3 Dec 2026: how objections work, and a free calculator that checks your response sheet against the key for VARC, DILR, QA and total out of 204."
+      seoTitle="CAT Answer Key 2026 OUT: Check Your Score Slot-wise in 1 Minute"
+      seoDesc="CAT 2026 provisional answer key is out (3 Dec). Paste your response sheet link to check VARC, DILR, QA and total out of 204, plus slot-wise averages from 350+ sheets. Objections 8 to 10 Dec."
       h1="CAT Answer Key 2026"
-      sub="When the key comes out, how objections work, and your score checked against it in one minute."
-      statusLine="Release date: 3 December 2026, with the response sheet. Objections: 8 to 10 Dec."
-      alertTitle="Get an email the minute the answer key is out"
-      alertText="We email you as soon as the IIMs release the CAT 2026 answer key, with a 1-minute score check, then the final key and result."
+      sub="The provisional key is out. Check your score against it in one minute, and see how your slot scored."
+      statusLine="OUT NOW: released 3 December 2026 with the response sheet. Objections: 8 to 10 Dec."
+      alertTitle="Get an email when the final key and result are out"
+      alertText="The provisional key is out now. We email you when the final answer key and the CAT 2026 result are released."
       keywords="CAT answer key 2026, CAT 2026 answer key, CAT answer key release date, CAT provisional answer key, CAT answer key objection, CAT 2026 answer key slot 1, CAT 2026 answer key slot 2, CAT 2026 answer key slot 3, CAT score calculator"
       faqs={FAQS}
     >
+      <h2>CAT 2026 slot-wise scores so far</h2>
+      <p>Raw scores out of 204 from 344 CAT 2026 response sheets checked on the IPM Careers calculator on 3 December 2026 (as of 10:45 PM). These are students who chose to check here, not an official sample, so treat them as a guide to how each slot went.</p>
+      <div className={s.tableWrap}>
+        <table className={s.table}>
+          <thead><tr><th>Slot</th><th>Sheets</th><th>Average</th><th>Median</th><th>Top 10% scored</th><th>Highest</th><th>Avg VARC / DILR / QA</th></tr></thead>
+          <tbody>
+            <tr><td>Slot 1</td><td>111</td><td>28</td><td>22</td><td>55+</td><td>114</td><td>9.9 / 10.2 / 8.3</td></tr>
+            <tr><td>Slot 2</td><td>93</td><td>32</td><td>31</td><td>61+</td><td>82</td><td>14.0 / 8.7 / 9.2</td></tr>
+            <tr><td>Slot 3</td><td>140</td><td>37</td><td>35</td><td>69+</td><td>111</td><td>14.8 / 10.2 / 12.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Slot 1 scored lowest on average, so if you wrote Slot 1, a lower raw score may still convert to a good percentile after the IIMs normalise scores across slots. <Link href="/cat-score-calculator">Check your own score and rank in your slot →</Link></p>
+
       <h2>CAT answer key 2026: key dates</h2>
       <div className={s.tableWrap}>
         <table className={s.table}>
