@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   try {
     await resend.emails.send({
       from: "onboarding@resend.dev", 
-      to: ["ipmcareeronline@gmail.com"],     // your notification inbox
+      to: [(process.env.NOTIFY_EMAIL || "ipmcareers24@gmail.com")],     // your notification inbox
       subject: `New Lead: ${fullname}`,
       html: `
         <h2>New Registration</h2>

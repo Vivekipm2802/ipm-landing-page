@@ -8,7 +8,7 @@ import { mailConfigured } from "../../lib/mail";
 
 export const config = { maxDuration: 30 };
 
-const TO = "ipmcareeronline@gmail.com";
+const TO = (process.env.NOTIFY_EMAIL || "ipmcareers24@gmail.com");
 const PAGES = [
   { id: "admissions", name: "IIMB UG Admissions 2027 page", url: "https://ug.iimb.ac.in/ug-admissions-2027/", kind: "links", all: true },
   { id: "home", name: "IIMB UG home page", url: "https://ug.iimb.ac.in/", kind: "links" },

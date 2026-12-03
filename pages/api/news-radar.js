@@ -12,7 +12,7 @@ import { OFFICIAL, NEWS_QUERIES, RIVAL_CHANNELS, RELEVANT, NOISE, VIDEO_RELEVANT
 
 export const config = { maxDuration: 60 };
 
-const TO = (process.env.RADAR_EMAILS || "ipmcareeronline@gmail.com").split(",").map((s) => s.trim()).filter(Boolean);
+const TO = (process.env.RADAR_EMAILS || process.env.NOTIFY_EMAIL || "ipmcareers24@gmail.com").split(",").map((s) => s.trim()).filter(Boolean);
 const WA_NUMBERS = (process.env.RADAR_WA_NUMBERS || "7408344401,8299470392").split(",").map((s) => s.trim()).filter(Boolean);
 const DAY = 864e5;
 

@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     const reportUrl = `https://register.ipmcareer.com/iimb-report/${uid}`;
     await transporter.sendMail({
       from: { name: "IIMB Response Analyzer", address: process.env.MAIL_FROM_NOREPLY || "noreply@ipmcareer.com" },
-      to: "ipmcareeronline@gmail.com",
+      to: (process.env.NOTIFY_EMAIL || "ipmcareers24@gmail.com"),
       subject: `New IIMB UG scorecard: ${name} (${scores.total}/${MAX_SCORE})`,
       text: `Name: ${name}\nMobile: ${mobile}\nEmail: ${email}\nCategory: ${category}\nCity: ${city}\nFile: ${fileUrl || "-"}\nReport: ${reportUrl}\n\nVARC: ${scores.s1}\nLR: ${scores.s2}\nQADI: ${scores.s3}\nTotal: ${scores.total}/${MAX_SCORE}\nAccuracy: ${scores.accuracy}%`,
       html: `

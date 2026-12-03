@@ -6,7 +6,7 @@ import { notifyLead } from "../../lib/leadNotify";
 import { iimbWelcome } from "../../lib/iimbAlerts";
 import { mailer } from "../../lib/mbaAlerts";
 
-const TEAM = "ipmcareeronline@gmail.com"; // same inbox as IIMB UG scorecards
+const TEAM = (process.env.NOTIFY_EMAIL || "ipmcareers24@gmail.com"); // same inbox as IIMB UG scorecards
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Only POST allowed" });
