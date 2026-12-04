@@ -1,3 +1,4 @@
+import { infoTransport } from "../../lib/mail";
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 const axios = require('axios');
 export default function handler(req, res) {
@@ -116,7 +117,7 @@ export default function handler(req, res) {
 
 
     let nodemailer = require('nodemailer')
-    const transporter = nodemailer.createTransport({
+    const transporter = infoTransport({
         port: 465,
         host: config.server,
         auth: {

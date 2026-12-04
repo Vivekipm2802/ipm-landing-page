@@ -1,8 +1,9 @@
+import { infoTransport } from "../../lib/mail";
 // Import the nodemailer library
 const nodemailer = require('nodemailer');
 
 // Define your email configuration
-const transporter = nodemailer.createTransport({
+const transporter = infoTransport({
     host: process.env.MAIL_SERVER_PRIMARY,
     port: 465,
     secure: true,

@@ -1,3 +1,4 @@
+import { infoTransport } from "../../lib/mail";
 
 
 import { promotemplate } from '../../templates/promotemplate';
@@ -7,7 +8,7 @@ import { promotemplate } from '../../templates/promotemplate';
 const nodemailer = require('nodemailer');
 
 // Define your email configuration
-const transporter = nodemailer.createTransport({
+const transporter = infoTransport({
     host: process.env.MAIL_SERVER_ZOHO,
     port: 465,
     secure: true,

@@ -1,3 +1,4 @@
+import { infoTransport } from "../../lib/mail";
 import nodemailer from "nodemailer";
 
 /**
@@ -65,7 +66,7 @@ export default async function handler(req, res) {
   `;
 
   try {
-    const transporter = nodemailer.createTransport({
+    const transporter = infoTransport({
       host: "smtp.gmail.com",
       port: 465,
       secure: true,

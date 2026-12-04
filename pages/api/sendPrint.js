@@ -1,3 +1,4 @@
+import { infoTransport } from "../../lib/mail";
 
 import { printTemplate } from '../../templates/printtemplate';
 import { supabase } from '../../utils/supabaseClient';
@@ -7,7 +8,7 @@ import { supabase } from '../../utils/supabaseClient';
 const nodemailer = require('nodemailer');
 
 // Define your email configuration
-const transporter = nodemailer.createTransport({
+const transporter = infoTransport({
     host: process.env.MAIL_SERVER_ZOHO,
     port: 465,
     secure: true,

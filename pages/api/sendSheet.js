@@ -1,3 +1,4 @@
+import { infoTransport } from "../../lib/mail";
 import { sheetTemplate } from "../../templates/sheettemplate";
 
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
@@ -38,7 +39,7 @@ export default async function handler(req, res) {
     };
 
     async function sendMail(config) {
-        const transporter = nodemailer.createTransport({
+        const transporter = infoTransport({
             port: config.port,
             host: config.server,
             auth: {

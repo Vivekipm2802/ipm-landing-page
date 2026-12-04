@@ -1,3 +1,4 @@
+import { infoTransport } from "../../lib/mail";
 // pages/api/sendDelhi.js
 // Env vars required in Vercel:
 //   MAIL_USER_DELHI  = ipmcareersdelhi25@gmail.com
@@ -5,7 +6,7 @@
 
 const nodemailer = require('nodemailer');
 
-const transporter = nodemailer.createTransport({
+const transporter = infoTransport({
   host: 'smtp.gmail.com',
   port: 465,
   secure: true,
