@@ -8,7 +8,7 @@ import { mailer } from "../../lib/mbaAlerts";
 import { mailConfigured } from "../../lib/mail";
 import { gemini } from "../../lib/gemini";
 import https from "https";
-import { OFFICIAL, NEWS_QUERIES, RIVAL_CHANNELS, RELEVANT, NOISE, VIDEO_RELEVANT } from "../../lib/newsRadar";
+import { OFFICIAL, NEWS_QUERIES, RIVAL_CHANNELS, RELEVANT, NOISE, VIDEO_RELEVANT, VIDEO_NEWS, VIDEO_NOISE } from "../../lib/newsRadar";
 
 export const config = { maxDuration: 60 };
 
@@ -169,7 +169,7 @@ export default async function handler(req, res) {
   feeds.forEach((xml) => { for (const it of rssItems(xml, "yt")) rall.push(it); });
   if (!rprev?.seen) baseline.push(`${RIVAL_CHANNELS.length} other YouTube channels`);
   else for (const it of rall) {
-    if (rseen.has(it.id) || now - Date.parse(it.at || 0) > 2 * DAY || !VIDEO_RELEVANT.test(it.title)) continue;
+    if (rseen.has(it.id) || now - Date.parse(it.at || 0) > 2 * DAY || !VIDEO_RELEVANT.test(it.title) || !VIDEO_NEWS.test(it.title) || VIDEO_NOISE.test(it.title)) continue;
     found.push({ kind: "rival", source: "Another channel just uploaded", title: it.title, url: it.url });
   }
   pending.push({ key: "radar:rivals", value: { seen: [...new Set([...rall.map((x) => x.id), ...(rprev?.seen || [])])].slice(0, 1500) }, updated_at: iso });
