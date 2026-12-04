@@ -8,6 +8,8 @@ import { mailer } from "../../lib/mbaAlerts";
 import { mailConfigured } from "../../lib/mail";
 import { gemini } from "../../lib/gemini";
 import https from "https";
+import crypto from "crypto";
+import { dueEvents } from "../../lib/examCalendar";
 import { OFFICIAL, NEWS_QUERIES, RIVAL_CHANNELS, RELEVANT, NOISE, VIDEO_RELEVANT, VIDEO_NEWS, VIDEO_NOISE } from "../../lib/newsRadar";
 
 export const config = { maxDuration: 60 };
@@ -57,6 +59,15 @@ function links(html, base) {
   }
   return out;
 }
+
+// Page text as short lines (table rows, paragraphs), for pages whose dates change as text.
+const DATE_RX = /\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b|\b\d{1,2}[./-]\d{1,2}[./-]20\d\d\b/i;
+function textLines(html) {
+  const t = String(html || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>/gi, " ")
+    .replace(/<\/(tr|p|li|h\d|div|td|th|table)>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ");
+  return [...new Set(t.split("\n").map((l) => strip(l)).filter((l) => l.length >= 12 && l.length <= 400))];
+}
+const hashLine = (l) => crypto.createHash("sha1").update(l.toLowerCase()).digest("hex").slice(0, 12);
 
 function rssItems(xml, kind) {
   const items = [];
@@ -117,7 +128,7 @@ async function whatsapp(text) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const db = catDb();
-  const keys = [...OFFICIAL.map((p) => `radar:${p.id}`), ...NEWS_QUERIES.map((q) => `radar:${q.id}`), "radar:rivals"];
+  const keys = [...OFFICIAL.map((p) => `radar:${p.id}`), ...NEWS_QUERIES.map((q) => `radar:${q.id}`), "radar:rivals", "radar:calendar"];
   const { data: rows } = await db.from("iimb_watch_state").select("key, value").in("key", keys);
   const state = Object.fromEntries((rows || []).map((r) => [r.key, r.value || {}]));
   const now = Date.now(), iso = new Date(now).toISOString();
@@ -141,8 +152,28 @@ export default async function handler(req, res) {
         if (p.all || RELEVANT.test(t)) found.push({ kind: "official", source: p.name, title: text || href, url: href });
       }
     }
-    pending.push({ key, value: { links: { ...(prev?.links || {}), ...cur } }, updated_at: iso });
+    let lines = prev?.lines;
+    if (p.text) {
+      const now_ = textLines(html), hs = now_.map(hashLine);
+      if (prev?.lines) {
+        const old = new Set(prev.lines);
+        let n = 0;
+        now_.forEach((l, k) => {
+          if (old.has(hs[k]) || n >= 5 || NOISE.test(l)) return;
+          if (!(RELEVANT.test(l) || DATE_RX.test(l))) return;
+          found.push({ kind: "official", source: `${p.name} (new text on the page)`, title: l.slice(0, 220), url: p.url }); n++;
+        });
+      }
+      lines = [...new Set([...hs, ...(prev?.lines || [])])].slice(0, 2000); // first read of a page's text = silent baseline
+    }
+    pending.push({ key, value: { links: { ...(prev?.links || {}), ...cur }, ...(lines ? { lines } : {}) }, updated_at: iso });
   });
+
+  // 1b. Official dates announced in advance (portal releases change no public page)
+  const calPrev = state["radar:calendar"]?.sent || [];
+  const due = dueEvents(now, calPrev);
+  for (const { ev, kind } of due) found.push({ kind: "official", source: kind === "now" ? "OFFICIAL DATE: happening now" : `OFFICIAL DATE: coming up (${ev.at.replace("T", " ")} IST)`, title: ev.title, url: ev.source });
+  if (due.length) pending.push({ key: "radar:calendar", value: { sent: [...calPrev, ...due.map((x) => x.key)].slice(-500) }, updated_at: iso });
 
   // 2. Google News (last 48 hours only)
   const news = await pool(NEWS_QUERIES.map((q) => () => get(`https://news.google.com/rss/search?q=${encodeURIComponent(q.q)}&hl=en-IN&gl=IN&ceid=IN:en`)));
