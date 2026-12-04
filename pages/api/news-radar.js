@@ -128,7 +128,7 @@ async function whatsapp(text) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const db = catDb();
-  const keys = [...OFFICIAL.map((p) => `radar:${p.id}`), ...NEWS_QUERIES.map((q) => `radar:${q.id}`), "radar:rivals", "radar:calendar"];
+  const keys = [...OFFICIAL.map((p) => `radar:${p.id}`), ...NEWS_QUERIES.map((q) => `radar:${q.id}`), "radar:rivals", "radar:calendar", "radar:email_backlog", "radar:heartbeat"];
   const { data: rows } = await db.from("iimb_watch_state").select("key, value").in("key", keys);
   const state = Object.fromEntries((rows || []).map((r) => [r.key, r.value || {}]));
   const now = Date.now(), iso = new Date(now).toISOString();
@@ -209,6 +209,7 @@ export default async function handler(req, res) {
   const firstHand = found.filter((f) => f.kind !== "rival");
   const d = await drafts(firstHand);
   let emailed = false, emailError = null, wa = "nothing to send";
+  const emailBacklog = [];
   if (found.length || baseline.length) {
     const official = found.filter((f) => f.kind === "official").length;
     const subject = found.length
@@ -230,11 +231,40 @@ export default async function handler(req, res) {
       try {
         await mailer().sendMail({ from: { name: "IIM UG News Radar", address: "info@ipmcareer.com" }, to: TO, subject, html: `<div style="font-family:Arial,sans-serif;max-width:640px;">${html}<p style="color:#888;font-size:12px;">Checked ${iso}</p></div>` });
         emailed = true;
-      } catch (e) { emailError = String(e?.message || e).slice(0, 200); }
+      } catch (e) {
+        emailError = String(e?.message || e).slice(0, 200);
+        if (found.length) emailBacklog.push({ subject, html, at: iso }); // resend next run
+      }
     }
     if (found.length) wa = await whatsapp(found.slice(0, 3).map((f) => `${f.kind === "official" ? "OFFICIAL" : f.kind === "news" ? "NEWS" : "OTHER CHANNEL"}: ${f.title} ${f.url}`).join(" | "));
     if (found.length) await db.from("news_radar_events").insert(found.map((f, i) => ({ kind: f.kind, source: f.source, title: f.title, url: f.url, draft: f.kind === "rival" ? null : d[firstHand.indexOf(f)] || null })));
   }
+  // 5. Missed emails: resend anything that failed earlier (kept in radar:email_backlog)
+  const backlogPrev = state["radar:email_backlog"]?.items || [];
+  let backlog = [...backlogPrev.filter((b) => !emailBacklog.includes(b)), ...emailBacklog].slice(-30);
+  if (backlogPrev.length && mailConfigured()) {
+    try {
+      await mailer().sendMail({ from: { name: "IIM UG News Radar", address: "info@ipmcareer.com" }, to: TO,
+        subject: `Radar alerts that failed to email earlier (${backlogPrev.length})`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:640px;"><p>These alerts could not be emailed when they were found. They are sent now.</p>${backlogPrev.map((b) => `<hr/><p style="color:#888;font-size:12px;">Found ${esc(b.at)}</p><p><b>${esc(b.subject)}</b></p>${b.html}`).join("")}</div>` });
+      backlog = emailBacklog.slice();
+    } catch (e) { emailError = emailError || String(e?.message || e).slice(0, 200); }
+  }
+  if (backlog.length || backlogPrev.length) await db.from("iimb_watch_state").upsert({ key: "radar:email_backlog", value: { items: backlog }, updated_at: iso });
+
+  // 6. Daily "radar is running" email after 9 am IST, so a quiet day never hides a fault
+  const ist = new Date(now + 5.5 * 36e5), today = ist.toISOString().slice(0, 10);
+  if (ist.getUTCHours() >= 9 && state["radar:heartbeat"]?.day !== today && mailConfigured()) {
+    const { count } = await db.from("news_radar_events").select("id", { count: "exact", head: true }).gte("created_at", new Date(now - DAY).toISOString());
+    const failed = OFFICIAL.filter((pg, i) => !pages[i]).map((pg) => pg.name);
+    try {
+      await mailer().sendMail({ from: { name: "IIM UG News Radar", address: "info@ipmcareer.com" }, to: TO,
+        subject: `Radar daily check: running, ${count || 0} alert${count === 1 ? "" : "s"} in the last 24 hours`,
+        html: `<div style="font-family:Arial,sans-serif;max-width:640px;"><p>The IIM UG News Radar is running and checks ${OFFICIAL.length} official pages, ${NEWS_QUERIES.length} Google News searches and ${RIVAL_CHANNELS.length} YouTube channels every 10 minutes.</p><p>Alerts in the last 24 hours: <b>${count || 0}</b>. If something happens and no alert arrives, it was not on these sources: tell Claude which page to add.</p>${failed.length ? `<p style="color:#b91c1c;">Could not read right now: ${failed.map(esc).join(", ")}</p>` : `<p>All official pages read fine on this check.</p>`}</div>` });
+      await db.from("iimb_watch_state").upsert({ key: "radar:heartbeat", value: { day: today }, updated_at: iso });
+    } catch (e) { emailError = emailError || String(e?.message || e).slice(0, 200); }
+  }
+
   const delivered = emailed || /:2\d\d/.test(wa);
   for (const row of pending) {
     if (found.length && !delivered) break; // keep old state: these items will be alerted on the next run
