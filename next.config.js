@@ -17,7 +17,7 @@ const nextConfig = {
     ],
   },
   async rewrites() {
-    return { beforeFiles: [ { source: '/', destination: '/home' }, { source: '/webinar', destination: '/webinar/index.html' } ] };
+    return { beforeFiles: [ { source: '/', destination: '/home' }, { source: '/webinar', destination: '/webinar/index.html' }, { source: '/iimb-interview-prep', destination: '/iimb-interview-prep/index.html' } ] };
   },
   async redirects() {
     return redirectList;
