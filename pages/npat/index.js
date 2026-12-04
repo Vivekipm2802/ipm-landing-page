@@ -229,6 +229,11 @@ export default function Home() {
   ];
   const faqs = [
     {
+      question: "Where do I fill the NPAT 2027 application form?",
+      answer:
+        "On the official NMIMS NPAT website: <a href=\"https://npat.nmims.edu/?utm_source=IPM&utm_medium=NPATWidget&utm_campaign=NMIMSNPAT\" target=\"_blank\" rel=\"noopener\">npat.nmims.edu</a>. One form covers NPAT, NMIMS CET and NMIMS LAT.",
+    },
+    {
       question: "Who is eligible to register?",
       answer:
         "Individuals who have either successfully completed their 12th-grade examination or those who have appeared for it are eligible to register.",
@@ -262,7 +267,7 @@ export default function Home() {
       question:
         "Is there a separate application form for NPAT, NMIMS CET, and NMIMS LAT?",
       answer:
-        "There is a single application form where candidates can select multiple examinations.",
+        "There is a single application form where candidates can select multiple examinations. <a href=\"https://npat.nmims.edu/?utm_source=IPM&utm_medium=NPATWidget&utm_campaign=NMIMSNPAT\" target=\"_blank\" rel=\"noopener\">Fill the NPAT 2027 application form here</a>.",
     },
   ];
 
