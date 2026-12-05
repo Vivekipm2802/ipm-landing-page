@@ -20,6 +20,33 @@ export default async function handler(req, res) {
   const page = cleanText(b.page, 200).replace(/^https?:\/\/[^/]+/, "");
   const utm = b.utm && typeof b.utm === "object" ? b.utm : null;
 
+  // XAT pages keep their own list so XAT students get XAT emails, not CAT ones
+  if (page.startsWith("/xat")) {
+    try {
+      const db = catDb();
+      const now = new Date().toISOString();
+      const { data: ex } = await db.from("xat_alert_subscribers").select("id").eq("phone", phone).maybeSingle();
+      if (ex) await db.from("xat_alert_subscribers").update({ name, email, active: true, updated_at: now }).eq("id", ex.id);
+      else await db.from("xat_alert_subscribers").insert({ name, phone, email, page: page || null, utm });
+      const jobs = [notifyLead("XAT 2027 Alerts", { name, phone, email, "Signed up on": page, Status: ex ? "Returning" : "New", ...(utm || {}) }, `https://register.ipmcareer.com${page}`)];
+      if (!ex && mailConfigured()) {
+        const first = String(name || "").split(" ")[0] || "there";
+        const link = "https://register.ipmcareer.com/xat-score-calculator";
+        const text = `Hi ${first},\n\nYour XAT 2027 alerts are on. We'll email you the moment XLRI releases the XAT 2027 response sheet (expected in the first week of January 2027), with a link to check your exact score in 1 minute: ${link}\n\nRemember the new XAT 2027 rule: you can leave 12 Part 1 questions unanswered without penalty (up from 8); after that each skip costs 0.10.\n\nAll the best for 3 January,\nTeam IPM Careers`;
+        const html = text.split("\n").map((l) => l ? `<p style="margin:0 0 10px">${l.replace(link, `<a href="${link}">${link}</a>`)}</p>` : "").join("");
+        jobs.push(Promise.race([
+          mailer().sendMail({ from: { name: "IPM Careers", address: "info@ipmcareer.com" }, to: email, subject: "Your XAT 2027 alerts are on", html, text }),
+          new Promise((r) => setTimeout(r, 6000)),
+        ]).catch((e) => console.error("xat alerts welcome failed:", e?.message)));
+      }
+      await Promise.all(jobs);
+      return res.status(200).json({ ok: true, returning: Boolean(ex) });
+    } catch (e) {
+      console.error("xat alerts subscribe failed:", e?.message);
+      return res.status(500).json({ error: "Could not save your alert. Please try again." });
+    }
+  }
+
   try {
     const db = catDb();
     const now = new Date().toISOString();

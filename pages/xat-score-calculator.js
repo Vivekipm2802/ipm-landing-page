@@ -276,7 +276,7 @@ export default function XatScoreCalculator() {
               </div>
             )}
             <div style={{ marginTop: 16 }}>
-              <CatAlertsInline title="Get an email when the XAT 2027 response sheet is out" text="We'll email you the moment XLRI releases the XAT 2027 response sheet (expected in the first week of January), with a 1-minute exact score check, then the answer key and result." />
+              <CatAlertsInline exam="XAT 2027" title="Get an email when the XAT 2027 response sheet is out" text="We'll email you the moment XLRI releases the XAT 2027 response sheet (expected in the first week of January), with a 1-minute exact score check, then the answer key and result." />
             </div>
           </section>
         )}

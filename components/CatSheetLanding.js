@@ -69,7 +69,7 @@ export default function CatSheetLanding({ path, pageTitle, seoTitle, seoDesc, h1
           </form>
 
           <div style={{ marginTop: 16 }}>
-            <CatAlertsInline title={alertTitle} text={alertText} />
+            <CatAlertsInline title={alertTitle} text={alertText} exam={exam === "CAT" ? "CAT 2026" : `${exam} 2027`} />
           </div>
         </div>
 

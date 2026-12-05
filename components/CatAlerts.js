@@ -22,7 +22,7 @@ function useAlertsState() {
   return on;
 }
 
-function SignupForm({ city, source, onDone, compact }) {
+function SignupForm({ city, source, onDone, compact, exam = "CAT 2026" }) {
   const [f, setF] = useState({ name: "", phone: "", email: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -34,7 +34,7 @@ function SignupForm({ city, source, onDone, compact }) {
     if (!/^[6-9]\d{9}$/.test(phone)) return setErr("Please enter a valid 10-digit WhatsApp number.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return setErr("Please enter a valid email: alerts go there.");
     setBusy(true);
-    sendLeadToCrm({ name, phone, email, city: city?.name || "", target: "CAT 2026" }, `register-cat-alerts-${source}`);
+    sendLeadToCrm({ name, phone, email, city: city?.name || "", target: exam }, `register-${exam.startsWith("XAT") ? "xat" : "cat"}-alerts-${source}`);
     try {
       const utm = {};
       try { const u = new URLSearchParams(window.location.search); ["utm_source", "utm_medium", "utm_campaign", "gclid", "fbclid"].forEach((k) => { if (u.get(k)) utm[k] = u.get(k).slice(0, 120); }); } catch {}
@@ -54,7 +54,7 @@ function SignupForm({ city, source, onDone, compact }) {
       <input className={s.input} placeholder="Email" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} aria-label="Email" />
       <button className={s.btn} type="submit" disabled={busy}>{busy ? "Turning on…" : "🔔 Notify me"}</button>
       {err && <div className={s.err} role="alert">{err}</div>}
-      <div className={s.fine}>Free. Only CAT 2026 updates; stop anytime from any email.</div>
+      <div className={s.fine}>Free. Only {exam} updates; stop anytime from any email.</div>
     </form>
   );
 }
@@ -186,7 +186,7 @@ export default function CatAlertsBell() {
 }
 
 // Inline card for city / centre / hub pages
-export function CatAlertsInline({ city, title, text }) {
+export function CatAlertsInline({ city, title, text, exam }) {
   const on = useAlertsState();
   const [done, setDone] = useState(null);
   const [phase, setPhase] = useState(null);
@@ -204,10 +204,10 @@ export function CatAlertsInline({ city, title, text }) {
           <div className={s.inlineText}>{body}</div>
         </div>
       </div>
-      {done ? <Done who={done} /> : on ? (
+      {done ? <Done who={done} /> : (on && !String(exam || "").startsWith("XAT")) ? (
         <div className={s.done}><div className={s.doneIcon}>✅</div><div><b>Your CAT alerts are on.</b> We'll email {on.email || "you"} the minute each one is out.</div></div>
       ) : (
-        <SignupForm city={city} source={city ? "city" : "inline"} onDone={setDone} compact />
+        <SignupForm city={city} source={city ? "city" : "inline"} onDone={setDone} compact exam={exam || "CAT 2026"} />
       )}
     </div>
   );
