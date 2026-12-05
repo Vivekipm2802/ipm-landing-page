@@ -13,7 +13,7 @@ import c from "../pages/CatCalc.module.css";
 
 const SITE = "https://register.ipmcareer.com";
 
-export default function CatSheetLanding({ path, pageTitle, seoTitle, seoDesc, h1, sub, statusLine, alertTitle, alertText, children, faqs, keywords }) {
+export default function CatSheetLanding({ path, pageTitle, seoTitle, seoDesc, h1, sub, statusLine, alertTitle, alertText, children, faqs, keywords, exam = "CAT", calcPath = "/cat-score-calculator", calcName = "CAT 2026 Score Calculator", ctaText = "Check my CAT score", fineText = "Free. VARC, DILR, QA and total out of 204, plus your estimated percentile.", nextLinks = null }) {
   const router = useRouter();
   const [link, setLink] = useState("");
   const [err, setErr] = useState("");
@@ -24,20 +24,20 @@ export default function CatSheetLanding({ path, pageTitle, seoTitle, seoDesc, h1
     const raw = link.trim();
     let u;
     try { u = new URL(raw); } catch { return setErr("Paste the full link. It starts with https://cdn.digialm.com/ and ends with .html"); }
-    if (!/(^|\.)digialm\.com$/i.test(u.hostname)) return setErr("That is not a CAT response sheet link. It should start with https://cdn.digialm.com/");
-    router.push(`/cat-score-calculator?url=${encodeURIComponent(raw)}`);
+    if (!/(^|\.)digialm\.com$/i.test(u.hostname)) return setErr(`That is not a ${exam} response sheet link. It should start with https://cdn.digialm.com/`);
+    router.push(`${calcPath}?url=${encodeURIComponent(raw)}`);
   };
 
   const ld = [
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "CAT 2026 Score Calculator", item: `${SITE}/cat-score-calculator` },
+      { "@type": "ListItem", position: 1, name: calcName, item: `${SITE}${calcPath}` },
       { "@type": "ListItem", position: 2, name: pageTitle, item: url },
     ] },
   ];
 
   return (
-    <AppShell activePage="/cat-score-calculator" pageTitle={pageTitle}>
+    <AppShell activePage={calcPath} pageTitle={pageTitle}>
       <Head>
         <link rel="icon" href="/favicon_ipm.svg" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
@@ -64,8 +64,8 @@ export default function CatSheetLanding({ path, pageTitle, seoTitle, seoDesc, h1
             <label className={c.label} htmlFor="sheet-link">Have your response sheet? Paste the link</label>
             <input id="sheet-link" className={c.input} type="url" inputMode="url" autoComplete="off" placeholder="https://cdn.digialm.com/..." value={link} onChange={(e) => { setErr(""); setLink(e.target.value); }} />
             {err && <div className={c.error} role="alert">{err}</div>}
-            <button type="submit" className={c.cta}>Check my CAT score</button>
-            <p className={c.fine}>Free. VARC, DILR, QA and total out of 204, plus your estimated percentile.</p>
+            <button type="submit" className={c.cta}>{ctaText}</button>
+            <p className={c.fine}>{fineText}</p>
           </form>
 
           <div style={{ marginTop: 16 }}>
@@ -77,9 +77,11 @@ export default function CatSheetLanding({ path, pageTitle, seoTitle, seoDesc, h1
           {children}
           <h2>Frequently asked questions</h2>
           {faqs.map((x) => <details key={x.q} className={s.faq}><summary>{x.q}</summary><p>{x.a}</p></details>)}
-          <p style={{ marginTop: 24 }}>
-            Next: <Link href="/cat-score-calculator">CAT score calculator</Link> · <Link href="/cat-percentile-predictor">percentile predictor</Link> · <Link href="/iim-call-predictor">IIM call predictor</Link> · <Link href="/mba-application-forms">MBA forms and deadlines</Link>
-          </p>
+          {nextLinks || (
+            <p style={{ marginTop: 24 }}>
+              Next: <Link href="/cat-score-calculator">CAT score calculator</Link> · <Link href="/cat-percentile-predictor">percentile predictor</Link> · <Link href="/iim-call-predictor">IIM call predictor</Link> · <Link href="/mba-application-forms">MBA forms and deadlines</Link>
+            </p>
+          )}
         </article>
       </div>
     </AppShell>

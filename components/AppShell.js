@@ -10,7 +10,7 @@ import dynamic from 'next/dynamic';
 const CatAlertsBell = dynamic(() => import('./CatAlerts'), { ssr: false });
 
 // Score-calculator pages use the ipmcareer.com theme (near-black, gold, Fraunces)
-const DARK_ROUTES = ['/response', '/jipmat', '/response-v1', '/report', '/jipmat-report', '/iimb-report', '/cat-score-calculator', '/cat-report', '/mba-application-forms', '/cat-exam-day-planner', '/cat-exam-centres', '/cat-percentile-predictor', '/cat-percentile', '/iim-call-predictor', '/cat-response-sheet-2026', '/cat-answer-key-2026', '/cat-2026-analysis'];
+const DARK_ROUTES = ['/response', '/jipmat', '/response-v1', '/report', '/jipmat-report', '/iimb-report', '/cat-score-calculator', '/cat-report', '/mba-application-forms', '/cat-exam-day-planner', '/cat-exam-centres', '/cat-percentile-predictor', '/cat-percentile', '/iim-call-predictor', '/cat-response-sheet-2026', '/cat-answer-key-2026', '/cat-2026-analysis', '/xat-score-calculator', '/xat-report', '/xat-response-sheet-2027', '/xat-answer-key-2027'];
 
 // minimal: focused landing pages (Nov 2026, IIMB UG calculator bounce-rate fix) hide the
 // sidebar, the tool links in the top bar and the mobile menu; logo + one CTA only.
@@ -32,7 +32,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
   }, [router.asPath]);
 
   // CAT pages get their own, separate menu (CAT calculator + Contact Us only)
-  const isCatPage = router.pathname === '/cat-score-calculator' || router.pathname.startsWith('/cat-report') || router.pathname === '/mba-application-forms' || router.pathname.startsWith('/cat-exam-day-planner') || router.pathname.startsWith('/cat-exam-centres') || router.pathname === '/cat-percentile-predictor' || router.pathname === '/cat-percentile' || router.pathname.startsWith('/cat-percentile/') || router.pathname === '/iim-call-predictor' || router.pathname === '/cat-response-sheet-2026' || router.pathname === '/cat-answer-key-2026' || router.pathname === '/cat-2026-analysis';
+  const isCatPage = router.pathname === '/cat-score-calculator' || router.pathname.startsWith('/cat-report') || router.pathname === '/mba-application-forms' || router.pathname.startsWith('/cat-exam-day-planner') || router.pathname.startsWith('/cat-exam-centres') || router.pathname === '/cat-percentile-predictor' || router.pathname === '/cat-percentile' || router.pathname.startsWith('/cat-percentile/') || router.pathname === '/iim-call-predictor' || router.pathname === '/cat-response-sheet-2026' || router.pathname === '/cat-answer-key-2026' || router.pathname === '/cat-2026-analysis' || router.pathname === '/xat-score-calculator' || router.pathname.startsWith('/xat-report') || router.pathname === '/xat-response-sheet-2027' || router.pathname === '/xat-answer-key-2027';
 
   const handleBack = () => {
     if (canGoBack) {
@@ -47,6 +47,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
     '/response': 'IPMAT Score Analyzer',
     '/jipmat': 'JIPMAT Score Calculator',
     '/cat-score-calculator': 'CAT 2026 Score Calculator',
+    '/xat-score-calculator': 'XAT 2027 Score Calculator',
     '/cat-report': 'CAT 2026 Report',
     '/mba-application-forms': 'MBA Forms & Deadlines',
     '/jipmat-report': 'JIPMAT Report',
@@ -91,6 +92,9 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
     if (path === '/response') {
       return router.pathname === '/response';
     }
+    if (path === '/xat-score-calculator') {
+      return router.pathname === '/xat-score-calculator' || router.pathname.startsWith('/xat-report') || router.pathname === '/xat-response-sheet-2027' || router.pathname === '/xat-answer-key-2027';
+    }
     if (path === '/cat-score-calculator') {
       return router.pathname === '/cat-score-calculator' || router.pathname.startsWith('/cat-report');
     }
@@ -119,6 +123,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
   const catNavItems = [
     { icon: '📝', label: 'CAT 2026 Exam Analysis', path: '/cat-2026-analysis' },
     { icon: '🎓', label: 'CAT 2026 Score Calculator', path: '/cat-score-calculator' },
+    { icon: '✍️', label: 'XAT 2027 Score Calculator', path: '/xat-score-calculator' },
     { icon: '📈', label: 'CAT Percentile Predictor', path: '/cat-percentile-predictor' },
     { icon: '🎯', label: 'IIM Call Predictor', path: '/iim-call-predictor' },
     { icon: '🧭', label: 'CAT Exam Day Planner', path: '/cat-exam-day-planner' },
@@ -128,6 +133,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
   const catTopNavItems = [
     { label: 'Exam Analysis', path: '/cat-2026-analysis' },
     { label: 'Score Calculator', path: '/cat-score-calculator' },
+    { label: 'XAT Score', path: '/xat-score-calculator' },
     { label: 'Percentile', path: '/cat-percentile-predictor' },
     { label: 'IIM Calls', path: '/iim-call-predictor' },
     { label: 'Exam Day', path: '/cat-exam-day-planner' },
@@ -324,7 +330,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
         <main className={`${styles.main} ${!sidebarOpen && !isMobile ? styles.mainExpanded : ''}`}>
           {children}
         </main>
-        {isCatPage && !['/mba-application-forms', '/cat-score-calculator', '/cat-percentile-predictor', '/iim-call-predictor', '/cat-2026-analysis'].includes(router.pathname) && <CatAlertsBell />}
+        {isCatPage && !['/mba-application-forms', '/cat-score-calculator', '/cat-percentile-predictor', '/iim-call-predictor', '/cat-2026-analysis', '/xat-score-calculator'].includes(router.pathname) && <CatAlertsBell />}
       </div>
     </div>
   );
