@@ -37,7 +37,7 @@ const FAQS = [
 ];
 
 export default function XatScoreCalculator() {
-  const [form, setForm] = useState({ name: "", mobile: "", email: "", category: "", city: "" });
+  const [form, setForm] = useState({ mobile: "", email: "", category: "", city: "" });
   const [mode, setMode] = useState("link");
   const [sheetUrl, setSheetUrl] = useState("");
   const [file, setFile] = useState(null);
@@ -121,7 +121,6 @@ export default function XatScoreCalculator() {
     return "";
   };
   const detailsError = () => {
-    if (form.name.trim().length < 2) return "Please enter your name.";
     if (!/^[6-9]\d{9}$/.test(form.mobile)) return "Please enter a valid 10-digit WhatsApp number (without +91 or 0).";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) return "Please enter a valid email address.";
     if (!form.category) return "Please pick your category.";
@@ -141,20 +140,22 @@ export default function XatScoreCalculator() {
     if (v) { setModalError(v); return; }
     setSubmitting(true);
     setModalError("");
-    sendLeadToCrm({ name: form.name, phone: form.mobile, email: form.email, city: form.city, target: "XAT 2027" }, "register-xat-score-calculator");
     try {
-      const payload = { name: form.name.trim(), phone: form.mobile, email: form.email.trim(), category: form.category, city: form.city.trim() };
+      const payload = { phone: form.mobile, email: form.email.trim(), category: form.category, city: form.city.trim() };
       if (mode === "link") payload.url = sheetUrl.trim();
       else payload.html = await file.text();
       const res = await axios.post("/api/xat-score", payload);
       const d = res.data || {};
-      setResult({ ...d, name: payload.name });
+      setResult({ ...d, name: d.candidate?.name || "" });
+      // CRM copy of this lead, with the name read from the response sheet
+      sendLeadToCrm({ name: d.candidate?.name || "", phone: form.mobile, email: form.email, city: form.city, target: "XAT 2027" }, "register-xat-score-calculator");
       setModalOpen(false);
       try { window.gtag && window.gtag("event", "generate_lead", { form: "xat_score_calculator" }); } catch {}
       if (d.uid) toast.success("Scorecard ready!");
       fetchBoard();
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     } catch (err) {
+      sendLeadToCrm({ name: "", phone: form.mobile, email: form.email, city: form.city, target: "XAT 2027" }, "register-xat-score-calculator");
       setModalOpen(false);
       setLinkFailed(true);
       setError(err?.response?.data?.error || "We could not read that link. Check it and try again, or upload the saved page instead.");
@@ -287,13 +288,11 @@ export default function XatScoreCalculator() {
             <form className={c.modal} onSubmit={analyse} noValidate>
               <button type="button" className={c.x} onClick={() => setModalOpen(false)} disabled={submitting} aria-label="Close">×</button>
               <h2 id="xat-modal-title" className={c.modalTitle}>Almost there</h2>
-              <p className={c.modalSub}>Tell us who you are so we can save your scorecard and send you the report link.</p>
-              <label className={c.label} htmlFor="xat-name">Full name</label>
-              <input id="xat-name" ref={nameRef} className={c.input} type="text" placeholder="Your full name" value={form.name} onChange={update("name")} autoComplete="name" />
+              <p className={c.modalSub}>We read your name from the response sheet. Add your number and email so we can save your scorecard and send you the report link.</p>
               <div className={c.row}>
                 <div>
                   <label className={c.label} htmlFor="xat-mobile">WhatsApp number</label>
-                  <input id="xat-mobile" className={c.input} type="tel" inputMode="numeric" placeholder="10-digit number" value={form.mobile} onChange={update("mobile")} autoComplete="tel-national" />
+                  <input id="xat-mobile" ref={nameRef} className={c.input} type="tel" inputMode="numeric" placeholder="10-digit number" value={form.mobile} onChange={update("mobile")} autoComplete="tel-national" />
                 </div>
                 <div>
                   <label className={c.label} htmlFor="xat-email">Email</label>

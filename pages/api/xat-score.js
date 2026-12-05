@@ -10,6 +10,7 @@ import { notifyLead } from "../../lib/leadNotify";
 const MAX_BYTES = 6 * 1024 * 1024;
 const HOST_OK = (h) => /^([a-z0-9-]+\.)*digialm\.com$/i.test(h);
 const clip = (v, n = 200) => String(v == null ? "" : v).trim().slice(0, n);
+const niceName = (n) => { const t = String(n || "").replace(/\s+/g, " ").trim(); return t && t === t.toUpperCase() ? t.toLowerCase().replace(/\b[a-z]/g, (ch) => ch.toUpperCase()) : t; };
 
 async function fetchSheet(raw) {
   let target;
@@ -43,13 +44,12 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   const b = req.body || {};
-  const name = clip(b.name, 120);
+  let name = clip(b.name, 120); // optional: read from the response sheet below
   const email = clip(b.email, 200).toLowerCase();
   const phone = clip(b.phone, 20).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
   const category = clip(b.category, 20);
   const city = clip(b.city, 80);
 
-  if (name.length < 2) return res.status(400).json({ error: "Please enter your name." });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: "Please enter a valid email address." });
   if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: "Please enter a valid 10-digit mobile number." });
 
@@ -70,6 +70,8 @@ export default async function handler(req, res) {
 
   const parsed = parseXatSheet(html);
   if (parsed.error) { await Promise.all([ping({ Note: `XAT sheet not read: ${parsed.error}` }), logFail(`parse: ${parsed.error}`)]); return res.status(400).json({ error: parsed.error }); }
+
+  if (name.length < 2) name = clip(niceName(parsed.candidate.name), 120) || "Student";
 
   let db;
   try { db = xatDb(); } catch { return res.status(500).json({ error: "Server is not configured. Please try again later." }); }

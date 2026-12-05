@@ -79,7 +79,7 @@ const FAQS = [
 ];
 
 export default function CatScoreCalculator() {
-  const [form, setForm] = useState({ name: "", mobile: "", email: "", category: "", city: "" });
+  const [form, setForm] = useState({ mobile: "", email: "", category: "", city: "" });
   const [mode, setMode] = useState("link");
   const [sheetUrl, setSheetUrl] = useState("");
   const [file, setFile] = useState(null);
@@ -183,7 +183,6 @@ export default function CatScoreCalculator() {
   };
 
   const detailsError = () => {
-    if (form.name.trim().length < 2) return "Please enter your name.";
     if (!/^[6-9]\d{9}$/.test(form.mobile)) return "Please enter a valid 10-digit WhatsApp number (without +91 or 0).";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) return "Please enter a valid email address.";
     if (!form.category) return "Please pick your category.";
@@ -216,11 +215,8 @@ export default function CatScoreCalculator() {
     if (v) { setModalError(v); return; }
     setSubmitting(true);
     setModalError("");
-    // CRM copy of this lead (fire-and-forget, never blocks the form)
-    sendLeadToCrm({ name: form?.name, phone: form?.mobile, email: form?.email, city: form?.city }, "register-cat-score-calculator");
     try {
       const payload = {
-        name: form.name.trim(),
         phone: form.mobile,
         email: form.email.trim(),
         category: form.category,
@@ -231,7 +227,9 @@ export default function CatScoreCalculator() {
 
       const res = await axios.post("/api/cat-score", payload);
       const d = res.data || {};
-      setResult({ ...d, name: payload.name, category: payload.category, insights: buildCatInsights(d.result) });
+      setResult({ ...d, name: d.candidate?.name || "", category: payload.category, insights: buildCatInsights(d.result) });
+      // CRM copy of this lead, with the name read from the response sheet (fire-and-forget)
+      sendLeadToCrm({ name: d.candidate?.name || "", phone: form.mobile, email: form.email, city: form.city }, "register-cat-score-calculator");
       setModalOpen(false);
       try { window.gtag && window.gtag("event", "generate_lead", { form: "cat_score_calculator" }); } catch {}
       if (d.uid) toast.success("Scorecard ready!");
@@ -239,6 +237,7 @@ export default function CatScoreCalculator() {
       fetchLeaderboard();
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     } catch (err) {
+      sendLeadToCrm({ name: "", phone: form.mobile, email: form.email, city: form.city }, "register-cat-score-calculator");
       // Problems with the link are fixed on the main card, so close the popup and show it there
       setModalOpen(false);
       setLinkFailed(true);
@@ -254,7 +253,7 @@ export default function CatScoreCalculator() {
     setMode("link");
     setError("");
     setSheetUrl("");
-    setForm({ name: "", mobile: "", email: "", category: "", city: "" });
+    setForm({ mobile: "", email: "", category: "", city: "" });
     if (fileInputRef.current) fileInputRef.current.value = "";
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -418,15 +417,12 @@ export default function CatScoreCalculator() {
             <form className={c.modal} onSubmit={analyse} noValidate>
               <button type="button" className={c.x} onClick={() => setModalOpen(false)} disabled={submitting} aria-label="Close">×</button>
               <h2 id="cat-modal-title" className={c.modalTitle}>Almost there</h2>
-              <p className={c.modalSub}>Tell us who you are so we can save your scorecard and send you the report link.</p>
-
-              <label className={c.label} htmlFor="cat-name">Full name</label>
-              <input id="cat-name" ref={nameRef} className={c.input} type="text" placeholder="Your full name" value={form.name} onChange={update("name")} autoComplete="name" />
+              <p className={c.modalSub}>We read your name from the response sheet. Add your number and email so we can save your scorecard and send you the report link.</p>
 
               <div className={c.row}>
                 <div>
                   <label className={c.label} htmlFor="cat-mobile">WhatsApp number</label>
-                  <input id="cat-mobile" className={c.input} type="tel" inputMode="numeric" placeholder="10-digit number" value={form.mobile} onChange={update("mobile")} autoComplete="tel-national" />
+                  <input id="cat-mobile" ref={nameRef} className={c.input} type="tel" inputMode="numeric" placeholder="10-digit number" value={form.mobile} onChange={update("mobile")} autoComplete="tel-national" />
                 </div>
                 <div>
                   <label className={c.label} htmlFor="cat-email">Email</label>
