@@ -547,7 +547,7 @@ function validateEmail(email) {
           <p>Our Executive will get back to you shortly.
           </p>
 
-          <p>For Quick Assitance you can call us on : <a href="tel:+919616383524">+91 96163 83524</a></p>
+          <p>For Quick Assitance you can call us on : <a href="tel:+918299470392">+91 82994 70392</a></p>
           <a href="https://ipmcareer.com/courses" className={styles.submit}>Explore Our Courses</a><a className={styles.submit} href="https://ipmcareer.com">Visit Our Website</a>
           </div></div>:''}
       {notificationText && notificationText.length > 2 ? <Notifications text={notificationText} /> : ''}

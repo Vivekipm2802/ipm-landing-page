@@ -675,7 +675,7 @@ export default function NewDelhi() {
                     </div>
                     <div>
                       <div className="text-[10px] font-bold tracking-widest text-white uppercase">WHATSAPP US</div>
-                      <a href="https://wa.me/919616383524" target="_blank" rel="noopener noreferrer" className="text-2xl font-black font-heading mt-0.5 flex items-center gap-3 hover:text-white/80 transition-colors">96163 83524 <ArrowRight className="w-4 h-4 text-white/40" /></a>
+                      <a href="https://wa.me/918299470392" target="_blank" rel="noopener noreferrer" className="text-2xl font-black font-heading mt-0.5 flex items-center gap-3 hover:text-white/80 transition-colors">82994 70392 <ArrowRight className="w-4 h-4 text-white/40" /></a>
                     </div>
                   </div>
                 </div>

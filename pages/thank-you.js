@@ -84,7 +84,7 @@ export default function ThankYou() {
 
           {/* WhatsApp CTA */}
           <a
-            href="https://wa.me/919616383524?text=Hi%20IPM%20Careers%2C%20I%20just%20registered%20on%20the%20New%20Delhi%20page.%20Please%20guide%20me%20on%20next%20steps."
+            href="https://wa.me/918299470392?text=Hi%20IPM%20Careers%2C%20I%20just%20registered%20on%20the%20New%20Delhi%20page.%20Please%20guide%20me%20on%20next%20steps."
             target="_blank"
             rel="noopener noreferrer"
             className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-base transition-all hover:opacity-90 mb-3"

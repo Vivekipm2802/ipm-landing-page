@@ -406,7 +406,7 @@ export default function IPM() {
 
             <p>
               For Quick Assitance you can call us on :{" "}
-              <a href="tel:+919616383524">+91 96163 83524</a>
+              <a href="tel:+918299470392">+91 82994 70392</a>
             </p>
             <a href="https://ipmcareer.com/courses" className={styles.submit}>
               Explore Our Courses
@@ -425,7 +425,7 @@ export default function IPM() {
         <div className="container mx-auto px-4 max-w-7xl flex justify-end">
           <div className="flex items-center">
             <span>For Enquiry: </span>
-            <a href="tel:+919616383524" className="flex items-center ml-2">
+            <a href="tel:+918299470392" className="flex items-center ml-2">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-5 w-5 mr-1"
@@ -440,7 +440,7 @@ export default function IPM() {
                   d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                 />
               </svg>
-              +919616383524
+              +918299470392
             </a>
           </div>
         </div>
@@ -1570,7 +1570,7 @@ export default function IPM() {
             </button>
             <div className="mt-10 flex items-center justify-center">
               <a
-                href="https://wa.me/919616383524"
+                href="https://wa.me/918299470392"
                 className="flex items-center bg-white text-[#833589] py-3 px-6 rounded-md hover:bg-gray-100 transition duration-300 font-medium"
               >
                 <svg
@@ -1648,10 +1648,10 @@ export default function IPM() {
                   <ul className="space-y-2">
                     <li>
                       <a
-                        href="tel:+919616383524"
+                        href="tel:+918299470392"
                         className="hover:text-[#F3B51A] transition-colors"
                       >
-                        +91 9616383524
+                        +91 8299470392
                       </a>
                     </li>
                     <li>

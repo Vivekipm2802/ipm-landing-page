@@ -545,7 +545,7 @@ function validateEmail(email) {
 <div className={styles.fixedbar}>
   <p>For Enquiry : </p>
 <svg width="24" height="24" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.75 2A2.25 2.25 0 0 1 18 4.25v15.5A2.25 2.25 0 0 1 15.75 22h-7.5A2.25 2.25 0 0 1 6 19.75V4.25A2.25 2.25 0 0 1 8.25 2h7.5Zm0 1.5h-7.5a.75.75 0 0 0-.75.75v15.5c0 .414.336.75.75.75h7.5a.75.75 0 0 0 .75-.75V4.25a.75.75 0 0 0-.75-.75Zm-2.501 14a.75.75 0 0 1 .002 1.5l-2.5.004a.75.75 0 0 1-.002-1.5l2.5-.004Z" fill="#fff"/></svg>
-  <a href='tel:+919616383524'>+919616383524</a>
+  <a href='tel:+918299470392'>+918299470392</a>
 </div>
 
         {isSubmitted? <div className={styles.modal}>
@@ -556,7 +556,7 @@ function validateEmail(email) {
           <p>Our Executive will get back to you shortly.
           </p>
 
-          <p>For Quick Assitance you can call us on : <a href="tel:+919616383524">+91 96163 83524</a></p>
+          <p>For Quick Assitance you can call us on : <a href="tel:+918299470392">+91 82994 70392</a></p>
           <a href="https://ipmcareer.com/courses" className={styles.submit}>Explore Our Courses</a><a className={styles.submit} href="https://ipmcareer.com">Visit Our Website</a>
           </div></div>:''}
       {notificationText && notificationText.length > 2 ? <Notifications text={notificationText} /> : ''}
@@ -717,7 +717,7 @@ return <div className={styles.card}>
           </div></Section>
           
         
-   {activePopup? <a href={"https://wa.me/919616383524?text=Hi%20%2C%20Connected%20Here%20via%20Connect%20Button%20on%20Website"} className={styles.popup}><img alt="IPM Careers WhatsApp" src={'/WhatsApp.svg'}/>Connect on WhatsApp</a>: ''    }
+   {activePopup? <a href={"https://wa.me/918299470392?text=Hi%20%2C%20Connected%20Here%20via%20Connect%20Button%20on%20Website"} className={styles.popup}><img alt="IPM Careers WhatsApp" src={'/WhatsApp.svg'}/>Connect on WhatsApp</a>: ''    }
    
    <Section title={"Why choose: IPM Careers?"} color="var(--brand-col1)" align="left" visible="true">
    <Swiper
