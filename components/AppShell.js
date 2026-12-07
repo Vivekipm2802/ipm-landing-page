@@ -331,7 +331,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
         {/* Main Content */}
         <main className={`${styles.main} ${!sidebarOpen && !isMobile ? styles.mainExpanded : ''}`}>
           {children}
-          {isCatPage && !router.pathname.startsWith('/cat-report') && !router.pathname.startsWith('/xat-report') && (
+          {isCatPage && !router.pathname.startsWith('/cat-report') && !router.pathname.startsWith('/xat-report') && router.pathname !== '/mba-application-forms' && (
             <div style={{ maxWidth: 760, margin: '28px auto 40px', padding: '0 16px' }}>
               <FbbsCard src={`site${router.pathname.replace(/[^a-z0-9]+/gi, '-')}`.slice(0, 60)} />
             </div>

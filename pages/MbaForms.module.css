@@ -284,3 +284,7 @@
   .shareLink { font-size: .8rem; margin-top: .5rem; }
   .mark { font-size: .66rem; padding: 3px 8px; }
 }
+
+/* Featured school (First Bridge Business School) */
+.cardFeatured { border: 1.5px solid rgba(249,160,27,0.6) !important; background: linear-gradient(160deg, rgba(249,160,27,0.09), #121318 45%) !important; }
+.featTag { align-self: flex-start; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #f9a01b; background: rgba(249,160,27,0.12); border: 1px solid rgba(249,160,27,0.35); border-radius: 999px; padding: 3px 9px; }

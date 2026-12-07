@@ -3,6 +3,9 @@ import Head from "next/head";
 import { NextSeo } from "next-seo";
 import AppShell from "../components/AppShell";
 import ScoreCheckLink from "../components/ScoreCheckLink";
+import FbbsCard from "../components/FbbsCard";
+
+const FEATURED_ID = "fbbs-ggn"; // First Bridge Business School: pinned first wherever it is open
 import s from "./MbaForms.module.css";
 import { MBA_FORMS, TYPES, CHECKED_ON, computeStatus, fmtDate } from "../lib/mbaForms";
 import { sendLeadToCrm } from "../lib/crm";
@@ -196,7 +199,7 @@ export default function MbaApplicationForms({ builtAt }) {
   // Next date that matters for each open form: an earlier round (e.g. lower-fee round) or the last date
   const quickApply = useMemo(() => rows
     .filter((r) => isPartner(r.ref) && (r.st.key === "open" || r.st.key === "closing"))
-    .sort((a, b) => String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"))), [rows]);
+    .sort((a, b) => (b.id === FEATURED_ID) - (a.id === FEATURED_ID) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"))), [rows]);
   const closingSoon = useMemo(() => {
     const DAY = 86400000;
     return rows
@@ -233,7 +236,7 @@ export default function MbaApplicationForms({ builtAt }) {
       .filter((r) => status === "all" || (status === "applied" ? applied.includes(r.id) : status === "open" ? r.st.key === "open" || r.st.key === "closing" : r.st.key === status))
       .filter((r) => type === "all" || r.type === type)
       .filter((r) => !term || `${r.name} ${r.programme} ${(r.exams || []).join(" ")}`.toLowerCase().includes(term))
-      .sort((a, b) => (ORDER[a.st.key] - ORDER[b.st.key]) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")) || a.name.localeCompare(b.name));
+      .sort((a, b) => ((b.id === FEATURED_ID && (b.st.key === "open" || b.st.key === "closing")) - (a.id === FEATURED_ID && (a.st.key === "open" || a.st.key === "closing"))) || (ORDER[a.st.key] - ORDER[b.st.key]) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")) || a.name.localeCompare(b.name));
   }, [rows, status, type, q, applied]);
 
   const jump = (id) => {
@@ -307,6 +310,8 @@ export default function MbaApplicationForms({ builtAt }) {
         </section>
 
         <div className={s.wrap}>
+          <FbbsCard featured src="mba-forms-top" style={{ marginTop: "1.25rem" }} />
+
           {closingSoon.length > 0 && (
             <div className={s.strip}>
               <div className={s.stripHead}><span className={`${s.dot} ${s.dotClosing}`}></span>Next deadlines</div>
@@ -368,7 +373,7 @@ export default function MbaApplicationForms({ builtAt }) {
                 const st = r.st;
                 const followed = Boolean(alerts && ((alerts.follows || []).includes(r.id)));
                 return (
-                  <article key={r.id} id={`f-${r.id}`} className={`${s.card} ${st.key === "closing" ? s.cardClosing : ""} ${st.key === "closed" ? s.cardClosed : ""} ${applied.includes(r.id) ? s.cardApplied : ""}`}>
+                  <article key={r.id} id={`f-${r.id}`} className={`${s.card} ${r.id === FEATURED_ID && st.key !== "closed" ? s.cardFeatured : ""} ${st.key === "closing" ? s.cardClosing : ""} ${st.key === "closed" ? s.cardClosed : ""} ${applied.includes(r.id) ? s.cardApplied : ""}`}>
                     <div className={s.cardTop}>
                       <span className={`${s.badge} ${BADGE[st.key]}`}><span className={`${s.dot} ${DOT[st.key]}`}></span>{st.label}</span>
                       {st.key === "soon" ? (
@@ -380,6 +385,7 @@ export default function MbaApplicationForms({ builtAt }) {
                         </button>
                       )}
                     </div>
+                    {r.id === FEATURED_ID && st.key !== "closed" && <span className={s.featTag}>⭐ Featured · ₹500 off the fee with our code</span>}
                     <h3 className={s.name}>{r.name}</h3>
                     <p className={s.prog}>{r.programme}</p>
 
