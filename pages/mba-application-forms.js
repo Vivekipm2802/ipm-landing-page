@@ -73,11 +73,11 @@ const FAQS_STATIC = [
   },
   {
     q: "What is the FMS Delhi application form 2027 last date?",
-    a: "The FMS Delhi MBA 2027-29 form is open from 26 October to 25 November 2026 on the official FMS admissions portal (fmsadmissions.co.in). It is a separate form in addition to CAT and needs your CAT 2026 registration number. The fee is ₹1,000, or ₹350 for SC, ST and PwD candidates.",
+    a: "The FMS Delhi MBA 2027-29 form ran from 26 October to 26 November 2026 on the official FMS admissions portal (fmsadmissions.co.in) and is now closed. It is a separate form in addition to CAT and needs your CAT 2026 registration number. The fee is ₹1,000, or ₹350 for SC, ST and PwD candidates.",
   },
   {
     q: "What is the IIFT MBA application form 2027 last date?",
-    a: "The IIFT MBA (IB) 2027-29 form opened on 12 October 2026 and closes on 25 November 2026. The fee is ₹3,000 (₹1,500 for reserved categories); shortlisting uses CAT 2026.",
+    a: "The IIFT MBA (IB) 2027-29 form opened on 12 October 2026 and the last date has been extended to 8 December 2026. The fee is ₹3,000 (₹1,500 for reserved categories); shortlisting uses CAT 2026.",
   },
   {
     q: "When will the IIM Mumbai MBA application form 2027 open?",
@@ -85,7 +85,7 @@ const FAQS_STATIC = [
   },
   {
     q: "Which MBA forms should I fill before CAT?",
-    a: "Several forms close before the CAT exam on 29 November 2026: NMIMS (31 Oct), BITSoM Round 1 (15 Nov), MICAT-I (21 Nov), IIFT, SNAP and FMS Delhi (25 Nov), Great Lakes Cycle 1 (26 Nov), SPJIMR and IMT (27 Nov) and MDI Gurgaon (28 Nov). See the 'before CAT vs after CAT' table on this page.",
+    a: "Several forms closed around the CAT exam on 29 November 2026: NMIMS (31 Oct), BITSoM Round 1 (15 Nov), MICAT-I (21 Nov), FMS Delhi (26 Nov), SPJIMR (27 Nov), IMT and MDI Gurgaon (28 Nov), SNAP (30 Nov, extended) and Great Lakes Cycle 1 (2 Dec, extended). IIFT is still open till 8 Dec 2026. See the 'before CAT vs after CAT' table on this page.",
   },
   {
     q: "How much is the MBA application form fee?",
@@ -553,15 +553,15 @@ export default function MbaApplicationForms({ builtAt }) {
           <h2>Forms you must fill separately after CAT</h2>
           <p>
             CAT only covers the IIMs. Most other CAT-accepting institutes need their own form, often with an earlier deadline than you expect:
-            SPJIMR and MDI close in the last week of November, IIFT on 25 November, and IMT on 27 November 2026. FMS Delhi is open now and closes on 25 November 2026. The IIT MBA
+            SPJIMR, MDI, IMT and FMS Delhi closed in the last week of November, and IIFT has been extended to 8 December 2026. The IIT MBA
             programmes, DFBE (DU) and IIM Mumbai usually open their forms around or after the CAT result. Filter by <em>Opening soon</em> to
             see them.
           </p>
 
           <h2>Symbiosis (SNAP): two steps, two deadlines</h2>
           <p>
-            For SIBM, SCMHRD, SIIB, SCIT, SIOM and other Symbiosis institutes you first register for <strong>SNAP 2026 by 25 November
-            2026</strong>, then pay a separate ₹1,000 programme registration for each institute by its own last date (SIBM Pune and SCMHRD on
+            For SIBM, SCMHRD, SIIB, SCIT, SIOM and other Symbiosis institutes you first register for <strong>SNAP 2026 (closed on 30 November
+            2026)</strong>, then pay a separate ₹1,000 programme registration for each institute by its own last date (SIBM Pune and SCMHRD on
             12 December, SIIB on 18 December 2026, SIBM Nagpur on 20 January 2027).
           </p>
 
