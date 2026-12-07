@@ -13,6 +13,7 @@ import MagazineInquiryForm from '../../components/MagazineInquiryForm';
 import AuthorByline from '../../components/AuthorByline';
 import AuthorBio from '../../components/AuthorBio';
 import LastReviewedFooter from '../../components/LastReviewedFooter';
+import YtWatchNext from '../../components/YtWatchNext';
 import MuUgCard from '../../components/MuUgCard';
 import { gradientCss, gradientFor } from '../../lib/gradients';
 
@@ -175,6 +176,7 @@ export default function BlogReader({ blog, related }) {
           />
 
           <LastReviewedFooter blog={blog} />
+          <YtWatchNext heading="New on our YouTube" topic={/iim-?b|bangalore|ugat/i.test(blog.slug) ? 'iimb' : /christ/i.test(blog.slug) ? 'christ' : /npat|nmims/i.test(blog.slug) ? 'npat' : /jipmat/i.test(blog.slug) ? 'jipmat' : 'ipmat'} />
 
           {/* FAQ accordion */}
           {blog.faq?.length > 0 && (

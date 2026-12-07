@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useEffect } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import YtWatchNext from '../components/YtWatchNext';
 
 export default function ThankYou() {
   // Auto-redirect to home after 60 seconds (optional safety net)
@@ -105,6 +106,7 @@ export default function ThankYou() {
           >
             ← Register another student
           </a>
+          <YtWatchNext heading="While you wait, watch this" />
         </div>
 
         {/* Footer */}
