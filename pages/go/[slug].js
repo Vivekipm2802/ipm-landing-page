@@ -49,6 +49,10 @@ export async function getServerSideProps({ params, query, req, res }) {
   if (slug.startsWith("mu-") && query.c !== "1" && !BOT.test(ua)) {
     return { props: { url: p.url, name: p.name.replace(/^Masters' Union UG: /, ""), code: MU_COUPON.code, off: MU_COUPON.off } };
   }
+  // Other partners with an exclusive application-fee code (e.g. First Bridge): same code-first page
+  if (p.interstitial && p.coupon && query.c !== "1" && !BOT.test(ua)) {
+    return { props: { url: p.url, name: p.name.replace(/ \(.*\)$/, ""), code: p.coupon, off: p.offLine || "discount", school: p.school || p.name } };
+  }
   return { redirect: { destination: p.url, permanent: false } };
 }
 
@@ -58,7 +62,7 @@ const codeBox = { display: "inline-block", margin: "14px 0 6px", padding: "10px 
 const btn = { display: "block", width: "100%", marginTop: 16, padding: "15px 18px", border: 0, borderRadius: 12, background: "#f9a01b", color: "#0b0b0c", fontSize: 16, fontWeight: 800, cursor: "pointer" };
 const steps = { textAlign: "left", margin: "18px 0 0", padding: "14px 16px 14px 34px", background: "#0d0d0f", borderRadius: 12, fontSize: 14, lineHeight: 1.55, color: "#cfc9bf" };
 
-export default function Go({ url, name, code, off, chooser, src, programmes }) {
+export default function Go({ url, name, code, off, chooser, src, programmes, school }) {
   const [done, setDone] = useState(false);
   if (chooser) {
     const pick = async (slug) => {
@@ -102,22 +106,22 @@ export default function Go({ url, name, code, off, chooser, src, programmes }) {
   return (
     <div style={wrap}>
       <Head>
-        <title>{`Your ${off} discount code for Masters' Union`}</title>
+        <title>{school ? `Your ${off} code for ${school}` : `Your ${off} discount code for Masters' Union`}</title>
         <meta name="robots" content="noindex, nofollow" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <div style={card}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#9a958c" }}>Masters&apos; Union UG · {name}</div>
-        <h1 style={{ margin: "10px 0 0", fontSize: 22, lineHeight: 1.25, color: "#fff" }}>Copy your {off} discount code first</h1>
+        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "#9a958c" }}>{school ? name : <>Masters&apos; Union UG · {name}</>}</div>
+        <h1 style={{ margin: "10px 0 0", fontSize: 22, lineHeight: 1.25, color: "#fff" }}>{school ? <>Copy your code first: {off}</> : <>Copy your {off} discount code first</>}</h1>
         <div style={codeBox}>{code}</div>
         <div style={{ fontSize: 13, color: "#9a958c" }}>For IPM Careers students</div>
         <button type="button" style={btn} onClick={go}>{done ? "Copied ✓ Opening the form…" : "Copy code & continue to apply"}</button>
         <ol style={steps}>
           <li>Paste <b style={{ color: "#f9a01b" }}>{code}</b> in the coupon box when you pay the application fee.</li>
-          <li>Where the form asks how you heard about Masters&apos; Union, write <b style={{ color: "#fff" }}>IPM Careers</b>.</li>
+          {!school && <li>Where the form asks how you heard about Masters&apos; Union, write <b style={{ color: "#fff" }}>IPM Careers</b>.</li>}
         </ol>
         <a href={url} style={{ display: "inline-block", marginTop: 14, fontSize: 13, color: "#9a958c" }}>Continue without the code</a>
-        <p style={{ margin: "14px 0 0", fontSize: 11, color: "#6f6a63" }}>Referral link · you apply on the official Masters&apos; Union site</p>
+        <p style={{ margin: "14px 0 0", fontSize: 11, color: "#6f6a63" }}>Referral link · you apply on the official {school || "Masters' Union"} site</p>
       </div>
     </div>
   );

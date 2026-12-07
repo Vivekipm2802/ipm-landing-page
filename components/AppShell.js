@@ -8,6 +8,8 @@ import dynamic from 'next/dynamic';
 
 // CAT 2026 "notify me" bell (client only, CAT pages only)
 const CatAlertsBell = dynamic(() => import('./CatAlerts'), { ssr: false });
+// First Bridge Business School offer card, shown under every CAT / XAT / MBA page
+import FbbsCard from './FbbsCard';
 
 // Score-calculator pages use the ipmcareer.com theme (near-black, gold, Fraunces)
 const DARK_ROUTES = ['/response', '/jipmat', '/response-v1', '/report', '/jipmat-report', '/iimb-report', '/cat-score-calculator', '/cat-report', '/mba-application-forms', '/cat-exam-day-planner', '/cat-exam-centres', '/cat-percentile-predictor', '/cat-percentile', '/iim-call-predictor', '/cat-response-sheet-2026', '/cat-answer-key-2026', '/cat-2026-analysis', '/xat-score-calculator', '/xat-report', '/xat-response-sheet-2027', '/xat-answer-key-2027'];
@@ -329,6 +331,11 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
         {/* Main Content */}
         <main className={`${styles.main} ${!sidebarOpen && !isMobile ? styles.mainExpanded : ''}`}>
           {children}
+          {isCatPage && !router.pathname.startsWith('/cat-report') && !router.pathname.startsWith('/xat-report') && (
+            <div style={{ maxWidth: 760, margin: '28px auto 40px', padding: '0 16px' }}>
+              <FbbsCard src={`site${router.pathname.replace(/[^a-z0-9]+/gi, '-')}`.slice(0, 60)} />
+            </div>
+          )}
         </main>
         {isCatPage && !['/mba-application-forms', '/cat-score-calculator', '/cat-percentile-predictor', '/iim-call-predictor', '/cat-2026-analysis', '/xat-score-calculator'].includes(router.pathname) && <CatAlertsBell />}
       </div>
