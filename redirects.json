@@ -223,5 +223,15 @@
     "source": "/magazine/christ-university-entrance-test-round-1-analysis-2027",
     "destination": "https://ipmcareer.com/christ-university-entrance-test-round-1-analysis-2027/",
     "permanent": true
+  },
+  {
+    "source": "/iimb-interview-prep",
+    "destination": "https://ipmcareer.com/iimb-interview-prep/",
+    "permanent": true
+  },
+  {
+    "source": "/iimb-interview-prep/index.html",
+    "destination": "https://ipmcareer.com/iimb-interview-prep/",
+    "permanent": true
   }
 ]
