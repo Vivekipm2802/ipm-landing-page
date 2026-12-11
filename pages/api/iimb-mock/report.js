@@ -26,8 +26,8 @@ export default async function handler(req, res) {
   const { qa, prompt } = reportPrompt(s);
   let report = null;
   try {
-    const out = await ask({ tier: "report", prompt, json: true, maxTokens: 16000, temperature: 0.4 });
-    report = normaliseReport(safeParse(out.text), qa);
+    const out = await ask({ tier: "report", prompt, json: true, maxTokens: 16000, temperature: 0.4, validate: (txt) => normaliseReport(safeParse(txt), qa) });
+    report = out.value;
     if (report) report.model = out.model;
   } catch (e) { console.error("iimb-mock report: all models failed", e?.message); }
   if (!report) return res.status(502).json({ error: "The report could not be generated right now. Please tap retry in a minute." });
