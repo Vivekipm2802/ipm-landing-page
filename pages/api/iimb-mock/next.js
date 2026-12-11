@@ -4,7 +4,7 @@
 // The transcript lives on the server, so the client cannot rewrite earlier turns.
 import { catDb } from "../../../lib/catServer";
 import { TOTAL_QUESTIONS, ANSWER_MAX, planFor, closingLine } from "../../../lib/iimbMock";
-import { gemini, turnPrompt, cleanLine } from "../../../lib/iimbMockServer";
+import { ask, turnPrompt, cleanLine } from "../../../lib/iimbMockServer";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -49,18 +49,19 @@ export default async function handler(req, res) {
   }
 
   const step = planFor(s.major)[asked];
-  let text = "";
+  let text = "", model = "";
   try {
-    text = cleanLine(await gemini({ prompt: turnPrompt({ ...s, turns }, asked), search: !!step.search, maxTokens: 300, temperature: 0.85 }));
+    const out = await ask({ tier: "question", prompt: turnPrompt({ ...s, turns }, asked), search: !!step.search, temperature: 0.85 });
+    text = cleanLine(out.text); model = out.model;
   } catch (e) {
-    console.error("iimb-mock next: gemini failed", step.phase, e?.message);
+    console.error("iimb-mock next: all models failed", step.phase, e?.message);
     if (step.search) {
-      try { text = cleanLine(await gemini({ prompt: turnPrompt({ ...s, turns }, asked), maxTokens: 300 })); } catch {}
+      try { const out = await ask({ tier: "question", prompt: turnPrompt({ ...s, turns }, asked) }); text = cleanLine(out.text); model = out.model; } catch {}
     }
   }
   if (!text || text.length < 8) text = FALLBACK[step.phase];
 
-  turns.push({ role: "panel", speaker: step.lead, phase: step.phase, text, at: new Date().toISOString() });
+  turns.push({ role: "panel", speaker: step.lead, phase: step.phase, text, model: model || "fallback", at: new Date().toISOString() });
   await db.from("iimb_mock_sessions").update({ turns, updated_at: new Date().toISOString() }).eq("uid", uid);
   return res.status(200).json({ done: false, question: text, speaker: step.lead, phase: step.phase, index: asked });
 }

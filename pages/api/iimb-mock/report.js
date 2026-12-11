@@ -3,7 +3,7 @@
 // Ends the interview (if still live) and builds the feedback report once. Returns { ok: true, uid }.
 import { catDb } from "../../../lib/catServer";
 import { MIN_ANSWERS_FOR_REPORT } from "../../../lib/iimbMock";
-import { gemini, reportPrompt, safeParse, normaliseReport } from "../../../lib/iimbMockServer";
+import { ask, reportPrompt, safeParse, normaliseReport } from "../../../lib/iimbMockServer";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -25,11 +25,11 @@ export default async function handler(req, res) {
 
   const { qa, prompt } = reportPrompt(s);
   let report = null;
-  for (let attempt = 0; attempt < 2 && !report; attempt++) {
-    try {
-      report = normaliseReport(safeParse(await gemini({ prompt, json: true, maxTokens: 8000, temperature: 0.4, thinking: 1024, timeoutMs: 50000 })), qa);
-    } catch (e) { console.error("iimb-mock report: gemini failed", e?.message); }
-  }
+  try {
+    const out = await ask({ tier: "report", prompt, json: true, maxTokens: 16000, temperature: 0.4 });
+    report = normaliseReport(safeParse(out.text), qa);
+    if (report) report.model = out.model;
+  } catch (e) { console.error("iimb-mock report: all models failed", e?.message); }
   if (!report) return res.status(502).json({ error: "The report could not be generated right now. Please tap retry in a minute." });
 
   await db.from("iimb_mock_sessions").update({ report, overall_score: report.overall, status: "reported", updated_at: new Date().toISOString() }).eq("uid", uid);

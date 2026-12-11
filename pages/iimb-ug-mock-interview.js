@@ -49,15 +49,18 @@ export default function IimbMockInterview() {
   const streamRef = useRef(null);
   const mutedRef = useRef(false);
   const voicesRef = useRef([]);
+  const audioRef = useRef(null);
+  const cacheRef = useRef({});
+  const uidRef = useRef(null);
 
-  useEffect(() => { mutedRef.current = muted; if (muted && typeof window !== "undefined") window.speechSynthesis?.cancel(); }, [muted]);
+  useEffect(() => { mutedRef.current = muted; if (muted && typeof window !== "undefined") { window.speechSynthesis?.cancel(); try { audioRef.current?.pause(); } catch {} setSpeaking(null); } }, [muted]);
   useEffect(() => {
     if (typeof window === "undefined") return;
     setSrOk(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
     const load = () => { voicesRef.current = window.speechSynthesis?.getVoices?.() || []; };
     load();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = load;
-    return () => { stopListening(); window.speechSynthesis?.cancel(); stopCam(); };
+    return () => { stopListening(); window.speechSynthesis?.cancel(); try { audioRef.current?.pause(); } catch {} stopCam(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Answer timer
@@ -82,7 +85,40 @@ export default function IimbMockInterview() {
     if (!pool.length) return null;
     return speaker === "ds" ? pool[0] : pool[Math.min(1, pool.length - 1)];
   }
-  function speak(text, speaker) {
+  function stopAudio() { try { audioRef.current?.pause(); } catch {} window.speechSynthesis?.cancel(); setSpeaking(null); }
+
+  // Natural voice from the server (Gemini TTS); browser voice if it fails or takes too long
+  async function speak(text, speaker) {
+    if (typeof window === "undefined" || mutedRef.current) return;
+    stopAudio();
+    const key = `${speaker}|${text}`;
+    let url = cacheRef.current[key];
+    if (!url && uidRef.current) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 9000);
+        const r = await fetch("/api/iimb-mock/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uidRef.current, text, speaker }), signal: ctrl.signal });
+        clearTimeout(timer);
+        if (r.ok) { url = URL.createObjectURL(await r.blob()); cacheRef.current[key] = url; }
+      } catch {}
+    }
+    if (mutedRef.current || wantRef.current) return; // muted, or the student already started answering
+    if (url && audioRef.current) {
+      const a = audioRef.current;
+      try {
+        await new Promise((resolve, reject) => {
+          a.onended = resolve; a.onerror = reject;
+          a.src = url; setSpeaking(speaker);
+          const p = a.play(); if (p && p.catch) p.catch(reject);
+        });
+        setSpeaking(null);
+        return;
+      } catch { setSpeaking(null); }
+    }
+    return speakBrowser(text, speaker);
+  }
+
+  function speakBrowser(text, speaker) {
     return new Promise((resolve) => {
       if (typeof window === "undefined" || !window.speechSynthesis || mutedRef.current) { resolve(); return; }
       try {
@@ -105,7 +141,7 @@ export default function IimbMockInterview() {
   function startListening() {
     const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
     if (!SR) { setSrOk(false); return; }
-    window.speechSynthesis?.cancel(); setSpeaking(null);
+    stopAudio();
     finalRef.current = answer ? answer.trim() + " " : "";
     const rec = new SR();
     rec.lang = "en-IN"; rec.continuous = true; rec.interimResults = true;
@@ -156,12 +192,13 @@ export default function IimbMockInterview() {
     setBusy(true);
     // Unlock speech on this tap (mobile browsers need a user gesture)
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis?.speak(u); } catch {}
+    try { if (!audioRef.current) audioRef.current = new Audio(); const a = audioRef.current; a.muted = true; a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; const pp = a.play(); if (pp && pp.catch) pp.catch(() => {}); setTimeout(() => { a.muted = false; }, 300); } catch {}
     sendLeadToCrm({ name: form.name.trim(), phone, email: form.email.trim(), city: form.city.trim(), target: "IIMB UG" }, "register-iimb-ug-mock-interview");
     try {
       const r = await fetch("/api/iimb-mock/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, phone, utm: utm() }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Could not start.");
-      setUid(j.uid); setQ({ text: j.question, speaker: j.speaker, phase: j.phase, index: 0 }); setStage("room"); setSecs(0); setAnswer("");
+      setUid(j.uid); uidRef.current = j.uid; setQ({ text: j.question, speaker: j.speaker, phase: j.phase, index: 0 }); setStage("room"); setSecs(0); setAnswer("");
       setBusy(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
       speak(j.question, j.speaker);
@@ -169,7 +206,7 @@ export default function IimbMockInterview() {
   }
 
   async function finish() {
-    stopListening(); window.speechSynthesis?.cancel(); stopCam();
+    stopListening(); stopAudio(); stopCam();
     setStage("finishing"); setErr("");
     try {
       const r = await fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid }) });
