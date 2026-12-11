@@ -1,0 +1,68 @@
+// POST /api/iimb-mock/next
+// Body: { uid, answer }
+// Saves the student's answer and returns the panel's next question, or { done: true, closing } after the last one.
+// The transcript lives on the server, so the client cannot rewrite earlier turns.
+import { catDb } from "../../../lib/catServer";
+import { TOTAL_QUESTIONS, ANSWER_MAX, planFor, closingLine } from "../../../lib/iimbMock";
+import { gemini, turnPrompt, cleanLine } from "../../../lib/iimbMockServer";
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+const FALLBACK = {
+  sop_thread: "Tell us more about the one thing in your form you are most proud of. What exactly did you do?",
+  sop_drill: "Can you be more specific? Give us one concrete example with numbers.",
+  sop_second: "What is one weakness you are working on, and what have you done about it in the last six months?",
+  current_affairs: "If you had to split India's education budget between primary, secondary and higher education, how would you do it and why?",
+  maths_econ: "When did you last use probability in real life? Walk us through it.",
+  data_science: "What is the difference between correlation and causation? Give an example where confusing the two could cause harm.",
+  original: "Tell us one problem around you that has not been solved with AI yet. How would you approach it?",
+};
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ error: "Only POST allowed" });
+  res.setHeader("Cache-Control", "no-store");
+  const { uid } = req.body || {};
+  const answer = String(req.body?.answer ?? "").replace(/\s+/g, " ").trim().slice(0, ANSWER_MAX);
+  if (!UUID.test(String(uid || ""))) return res.status(400).json({ error: "Invalid session." });
+  if (!answer) return res.status(400).json({ error: "Please say or type an answer first. Even 'I am not sure, but...' is fine." });
+
+  let db;
+  try { db = catDb(); } catch { return res.status(500).json({ error: "Server is not configured." }); }
+  const { data: s, error } = await db.from("iimb_mock_sessions").select("uid, name, major, sop, status, turns, created_at").eq("uid", uid).single();
+  if (error || !s) return res.status(404).json({ error: "This interview session was not found. Please start again." });
+  if (s.status !== "live") return res.status(409).json({ error: "This interview has already finished.", done: true });
+  if (Date.now() - new Date(s.created_at).getTime() > 3 * 3600 * 1000) return res.status(410).json({ error: "This session has expired. Please start a new mock." });
+
+  const turns = Array.isArray(s.turns) ? s.turns : [];
+  const last = turns[turns.length - 1];
+  // Double submit (network retry): the panel question is already waiting, return it again
+  if (last && last.role !== "panel") return res.status(409).json({ error: "Please wait for the next question." });
+
+  turns.push({ role: "student", text: answer, at: new Date().toISOString() });
+  const asked = turns.filter((t) => t.role === "panel").length;
+
+  if (asked >= TOTAL_QUESTIONS) {
+    const closing = closingLine(s.name);
+    turns.push({ role: "panel", speaker: "ds", phase: "closing", text: closing, at: new Date().toISOString() });
+    await db.from("iimb_mock_sessions").update({ turns, status: "done", updated_at: new Date().toISOString() }).eq("uid", uid);
+    return res.status(200).json({ done: true, closing, speaker: "ds" });
+  }
+
+  const step = planFor(s.major)[asked];
+  let text = "";
+  try {
+    text = cleanLine(await gemini({ prompt: turnPrompt({ ...s, turns }, asked), search: !!step.search, maxTokens: 300, temperature: 0.85 }));
+  } catch (e) {
+    console.error("iimb-mock next: gemini failed", step.phase, e?.message);
+    if (step.search) {
+      try { text = cleanLine(await gemini({ prompt: turnPrompt({ ...s, turns }, asked), maxTokens: 300 })); } catch {}
+    }
+  }
+  if (!text || text.length < 8) text = FALLBACK[step.phase];
+
+  turns.push({ role: "panel", speaker: step.lead, phase: step.phase, text, at: new Date().toISOString() });
+  await db.from("iimb_mock_sessions").update({ turns, updated_at: new Date().toISOString() }).eq("uid", uid);
+  return res.status(200).json({ done: false, question: text, speaker: step.lead, phase: step.phase, index: asked });
+}
+
+export const config = { maxDuration: 60 };

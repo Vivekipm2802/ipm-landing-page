@@ -12,7 +12,7 @@ const CatAlertsBell = dynamic(() => import('./CatAlerts'), { ssr: false });
 import FbbsCard from './FbbsCard';
 
 // Score-calculator pages use the ipmcareer.com theme (near-black, gold, Fraunces)
-const DARK_ROUTES = ['/response', '/jipmat', '/response-v1', '/report', '/jipmat-report', '/iimb-report', '/cat-score-calculator', '/cat-report', '/mba-application-forms', '/cat-exam-day-planner', '/cat-exam-centres', '/cat-percentile-predictor', '/cat-percentile', '/iim-call-predictor', '/cat-response-sheet-2026', '/cat-answer-key-2026', '/cat-2026-analysis', '/xat-score-calculator', '/xat-report', '/xat-response-sheet-2027', '/xat-answer-key-2027'];
+const DARK_ROUTES = ['/response', '/jipmat', '/response-v1', '/report', '/jipmat-report', '/iimb-report', '/cat-score-calculator', '/cat-report', '/mba-application-forms', '/cat-exam-day-planner', '/cat-exam-centres', '/cat-percentile-predictor', '/cat-percentile', '/iim-call-predictor', '/cat-response-sheet-2026', '/cat-answer-key-2026', '/cat-2026-analysis', '/xat-score-calculator', '/xat-report', '/xat-response-sheet-2027', '/xat-answer-key-2027', '/iimb-ug-mock-interview', '/iimb-mock-report'];
 
 // minimal: focused landing pages (Nov 2026, IIMB UG calculator bounce-rate fix) hide the
 // sidebar, the tool links in the top bar and the mobile menu; logo + one CTA only.
@@ -107,6 +107,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
     { icon: '📊', label: 'IPMAT Score Analyzer', path: '/response' },
     { icon: '📝', label: 'JIPMAT Score Calculator', path: '/jipmat' },
     { icon: '🏛️', label: 'IIM-B UG Score Calculator', path: '/response-v1' },
+    { icon: '🎤', label: 'IIMB UG Mock Interview', path: '/iimb-ug-mock-interview' },
     { icon: '📋', label: 'My Report', path: '/report', disabled: false },
     { icon: '🤖', label: 'AI Mock Interview', path: '/interview-prep' },
     { icon: '🏆', label: 'Topper List', path: '/topperlist' },
@@ -118,6 +119,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
     { label: 'IPMAT Score', path: '/response' },
     { label: 'JIPMAT Score', path: '/jipmat' },
     { label: 'IIM-B UG Score', path: '/response-v1' },
+    { label: 'IIMB Interview', path: '/iimb-ug-mock-interview' },
     { label: 'AI Interview', path: '/interview-prep' },
     { label: 'College Predictor', path: '/call' },
   ];
