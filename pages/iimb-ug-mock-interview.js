@@ -280,8 +280,10 @@ export default function IimbMockInterview() {
       await saveLog(turns, true);
     }
     try {
-      const r = await fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uidRef.current || uid }) });
-      const j = await r.json();
+      const call = () => fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uidRef.current || uid }) });
+      let r = await call();
+      if (r.status === 502 || r.status === 504) { await new Promise((ok) => setTimeout(ok, 4000)); r = await call(); } // one automatic retry if the AI was busy
+      const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Report failed.");
       router.push(`/iimb-mock-report/${uidRef.current || uid}`);
     } catch (ex) { setErr(ex.message); }
