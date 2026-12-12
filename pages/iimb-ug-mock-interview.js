@@ -23,8 +23,48 @@ const FAQS = [
   { q: "Which browser should I use?", a: "Chrome or Edge on a laptop or Android phone work best for speaking your answers. On other browsers you can type your answers; the panel still reads every question aloud." },
 ];
 
-function Avatar({ k }) {
-  return <div className={`${s.avatar} ${k === "ds" ? s.avDs : s.avEco}`}>{PANEL[k].short}</div>;
+const PHOTO = { ds: "/iimb-mock/panel-ds.jpg", eco: "/iimb-mock/panel-eco.jpg", student: "/iimb-mock/student.jpg" };
+function Bars() { return <span className={s.bars}><i></i><i></i><i></i><i></i></span>; }
+
+// Animated "live call" preview for the landing hero (illustrative people, not real faculty)
+const DEMO = [
+  { k: "eco", who: "Economics Professor", text: "Good morning. Please introduce yourself and tell us why you want to study at IIM Bangalore." },
+  { k: "ds", who: "Data Science Professor", text: "You wrote that canteen sales drop on test days. How did you check it was the tests and not the weather?" },
+  { k: "eco", who: "Economics Professor", text: "Suppose you had to split India's education budget. How much for schools, and why?" },
+  { k: "ds", who: "Data Science Professor", text: "That sounds rehearsed. Give me one example where correlation is not causation." },
+];
+function CallPreview() {
+  const [i, setI] = useState(0);
+  const [n, setN] = useState(0);
+  const [sec, setSec] = useState(252);
+  useEffect(() => {
+    const line = DEMO[i].text;
+    if (n < line.length) { const t = setTimeout(() => setN(n + 2), 28); return () => clearTimeout(t); }
+    const t = setTimeout(() => { setI((i + 1) % DEMO.length); setN(0); }, 2600);
+    return () => clearTimeout(t);
+  }, [i, n]);
+  useEffect(() => { const t = setInterval(() => setSec((x) => x + 1), 1000); return () => clearInterval(t); }, []);
+  const cur = DEMO[i];
+  return (
+    <div className={s.call} aria-hidden="true">
+      <div className={s.callTop}>
+        <span className={s.liveTag}><i></i>LIVE</span>
+        <span>IIMB UG interview · panel room</span>
+        <span>{mmss(sec)}</span>
+      </div>
+      <div className={s.callGrid}>
+        {["ds", "eco"].map((k) => (
+          <div key={k} className={`${s.callTile} ${cur.k === k ? s.callTileOn : ""}`}>
+            <img src={PHOTO[k]} alt="" loading="eager" />
+            <span className={s.nameTag}>{cur.k === k && <Bars />}{PANEL[k].title}</span>
+          </div>
+        ))}
+      </div>
+      <div className={s.caption}><b>{cur.who}:</b> {cur.text.slice(0, n)}<span className={s.cursor}></span></div>
+      <div className={s.pip}><img src={PHOTO.student} alt="" /></div>
+      <div className={s.controls}><span className={s.ctl}>🎙️</span><span className={s.ctl}>📷</span><span className={`${s.ctl} ${s.ctlEnd}`}>✕</span></div>
+    </div>
+  );
 }
 const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
@@ -333,7 +373,8 @@ export default function IimbMockInterview() {
         <div className={s.wrap}>
           {stage === "setup" && (
             <>
-              <section className={s.hero}>
+              <section className={`${s.hero} ${s.heroGrid}`}>
+                <div>
                 <span className={s.eyebrow}><span className={s.dot}></span>IIMB UG 2027 interviews · practise now</span>
                 <h1 className={s.h1}>IIM Bangalore UG Mock Interview. <span className={s.accent}>Face the panel before the panel.</span></h1>
                 <p className={s.lead}>A two-professor AI panel (Data Science and Economics) reads your interview form, asks you 8 questions out loud, follows up on what you say and pushes back on vague answers. Built from what real 2026 IIMB UG candidates told us they were asked.</p>
@@ -343,6 +384,8 @@ export default function IimbMockInterview() {
                   <span className={s.chip}>📝 Scored report on every answer</span>
                   <span className={s.chip}>Free · about 15 minutes</span>
                 </div>
+                </div>
+                <CallPreview />
               </section>
 
               <div className={s.grid}>
@@ -438,10 +481,10 @@ export default function IimbMockInterview() {
 
               <div className={s.stage}>
                 {["ds", "eco"].map((k) => (
-                  <div key={k} className={`${s.tile} ${(live ? liveState === "panel" : speaking === k || (!speaking && q.speaker === k && !listening)) ? s.tileOn : ""}`}>
-                    <Avatar k={k} />
-                    <div className={s.tileName}>{PANEL[k].title}</div>
-                    <div className={s.tileTag}>IIMB UG panel</div>
+                  <div key={k} className={`${s.tile} ${(live ? liveState === "panel" && k === "ds" : speaking === k || (!speaking && q.speaker === k && !listening)) ? s.tileOn : ""}`}>
+                    <div className={s.photoTile}><img src={PHOTO[k]} alt={PANEL[k].title} /></div>
+                    {(live ? liveState === "panel" && k === "ds" : speaking === k) && <span className={`${s.liveTag} ${s.tileLive}`}><i></i>SPEAKING</span>}
+                    <span className={s.tileLabel}>{(live ? liveState === "panel" && k === "ds" : speaking === k) && <Bars />}{PANEL[k].title}</span>
                   </div>
                 ))}
                 <div className={`${s.tile} ${s.selfTile} ${(live ? liveState === "listening" && !micOff : listening) ? s.tileOn : ""}`}>

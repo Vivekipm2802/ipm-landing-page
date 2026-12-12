@@ -132,3 +132,36 @@
 .cta a { text-decoration: none; text-align: center; }
 .ctaMain { flex: 1; min-width: 220px; font-weight: 800; color: #14110b; background: var(--gold); border-radius: 14px; padding: 13px 16px; }
 .ctaAlt { flex: 1; min-width: 220px; font-weight: 700; color: var(--text); border: 1px solid rgba(236,232,225,0.2); border-radius: 14px; padding: 13px 16px; }
+
+/* ── Live interview look: hero preview + photo tiles ───────────────────── */
+.heroGrid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 26px; align-items: center; }
+@media (max-width: 900px) { .heroGrid { grid-template-columns: 1fr; } }
+.call { position: relative; background: #07080b; border: 1px solid rgba(236,232,225,0.14); border-radius: 22px; padding: 12px; box-shadow: 0 30px 80px -40px rgba(249,160,27,0.45), 0 10px 30px -20px rgba(0,0,0,0.8); }
+.callTop { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px 10px; font-size: .74rem; color: var(--muted); gap: 8px; }
+.liveTag { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #fff; background: #dc2626; border-radius: 6px; padding: 3px 8px; letter-spacing: .06em; font-size: .68rem; }
+.liveTag i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.2s infinite; }
+.callGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.callTile { position: relative; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; background: #111; }
+.callTile img, .photoTile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.callTileOn { outline: 3px solid var(--gold); outline-offset: -3px; }
+.nameTag { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: .7rem; font-weight: 700; color: #fff; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); border-radius: 8px; padding: 4px 8px; }
+.bars { display: inline-flex; gap: 2px; align-items: end; height: 12px; }
+.bars i { width: 3px; background: var(--gold); border-radius: 2px; animation: wv .8s ease-in-out infinite; }
+.bars i:nth-child(2) { animation-delay: .12s; } .bars i:nth-child(3) { animation-delay: .24s; } .bars i:nth-child(4) { animation-delay: .36s; }
+.caption { margin: 10px 4px 0; background: rgba(0,0,0,0.6); border: 1px solid rgba(236,232,225,0.1); border-radius: 12px; padding: 10px 12px; font-size: .86rem; line-height: 1.45; color: #f4f1ea; min-height: 3.2em; }
+.caption b { color: var(--gold); font-weight: 700; }
+.cursor { display: inline-block; width: 7px; height: 1em; background: var(--gold); margin-left: 2px; vertical-align: -2px; animation: pulse 1s infinite; }
+.pip { position: absolute; right: 20px; bottom: 74px; width: 30%; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; border: 2px solid rgba(255,255,255,0.85); box-shadow: 0 10px 24px rgba(0,0,0,0.6); background: #222; }
+.pip img { width: 100%; height: 100%; object-fit: cover; }
+.controls { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.ctl { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(236,232,225,0.08); border: 1px solid rgba(236,232,225,0.14); font-size: .95rem; }
+.ctlEnd { background: #dc2626; border-color: #dc2626; }
+@media (max-width: 520px) { .pip { bottom: 70px; right: 16px; } .caption { font-size: .8rem; } }
+
+/* Photo tiles in the interview room */
+.photoTile { position: absolute; inset: 0; }
+.photoTile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55)); }
+.tileOn .photoTile img { filter: none; }
+.tileDim .photoTile img { filter: saturate(.85) brightness(.85); }
+.tileLabel { position: absolute; left: 10px; bottom: 9px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; font-size: .76rem; font-weight: 800; color: #fff; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); border-radius: 8px; padding: 4px 9px; }
+.tileLive { position: absolute; top: 9px; left: 10px; z-index: 2; }
