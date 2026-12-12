@@ -12,14 +12,28 @@ const DIMS = [["clarity", "Clarity"], ["depth", "Depth of thinking"], ["specific
 export default function IimbMockReport({ row, notFound }) {
   const [state, setState] = useState(row && !row.report ? "making" : "ready");
   const [err, setErr] = useState("");
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!row || row.report) return;
     if ((row.answers || 0) < MIN_ANSWERS_FOR_REPORT) { setState("short"); return; }
-    fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: row.uid }) })
-      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
-      .then(({ ok, j }) => { if (ok) window.location.reload(); else { setErr(j.error || "Could not build the report."); setState("error"); } })
-      .catch(() => { setErr("Network error."); setState("error"); });
+    // Keep trying for a few minutes: when Google's servers are busy the report can take more than one attempt
+    let cancelled = false, tries = 0;
+    const attempt = async () => {
+      if (cancelled) return;
+      tries++;
+      try {
+        const r = await fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: row.uid }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { window.location.reload(); return; }
+        if (r.status !== 502 && r.status !== 504) { setErr(j.error || "Could not build the report."); setState("error"); return; }
+      } catch {}
+      if (tries >= 6) { setErr("Our AI servers are very busy right now. Your answers are saved: open this page again in a few minutes and the report will be ready."); setState("error"); return; }
+      setTries(tries);
+      setTimeout(attempt, 15000);
+    };
+    attempt();
+    return () => { cancelled = true; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (notFound || !row) {
@@ -52,7 +66,7 @@ export default function IimbMockReport({ row, notFound }) {
             <p className={s.lead}>Preferred major: {majorLabel(row.major)} · {row.answers} answers · {new Date(row.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}</p>
           </section>
 
-          {state === "making" && <div className={`${s.card} ${s.finishing}`}><div className={s.spinner}></div><p className={s.cardTitle}>Writing your report</p><p className={s.cardSub}>About 20 to 40 seconds.</p></div>}
+          {state === "making" && <div className={`${s.card} ${s.finishing}`}><div className={s.spinner}></div><p className={s.cardTitle}>Writing your report</p><p className={s.cardSub}>{tries ? `Our AI is busy, trying again (attempt ${tries + 1} of 6). Your answers are saved.` : "About 20 to 60 seconds."}</p></div>}
           {state === "short" && <div className={s.card}><p className={s.cardTitle}>This interview ended early</p><p className={s.cardSub}>Answer at least {MIN_ANSWERS_FOR_REPORT} questions to get a report.</p><Link href="/iimb-ug-mock-interview" className={s.ctaMain} style={{ display: "inline-block", textDecoration: "none" }}>Start a new mock →</Link></div>}
           {state === "error" && <div className={s.card}><p className={s.cardTitle}>Report not ready yet</p><p className={s.err} style={{ marginBottom: 12 }}>{err}</p><button type="button" className={s.btn} style={{ maxWidth: 240 }} onClick={() => window.location.reload()}>Retry</button></div>}
 
