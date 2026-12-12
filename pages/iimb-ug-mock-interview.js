@@ -5,11 +5,14 @@ import { NextSeo } from "next-seo";
 import AppShell from "../components/AppShell";
 import s from "./IimbMock.module.css";
 import { sendLeadToCrm } from "../lib/crm";
+import { LiveInterview, liveSupported } from "../lib/liveInterview";
 import { PANEL, MAJORS, TOTAL_QUESTIONS, MIN_ANSWERS_FOR_REPORT, SOP_MAX, PHASE_LABEL, REPORTED, ROUND_FACTS } from "../lib/iimbMock";
 
 const PAGE_URL = "https://register.ipmcareer.com/iimb-ug-mock-interview";
 const BATCH_URL = "https://ipmcareer.com/iimb-interview-prep/";
 const WA = "918299470392";
+// Gemini Live (real-time voice). Off by default until tested on real phones/laptops; open the page with ?live=1 to try it.
+const LIVE_DEFAULT = false;
 
 const FAQS = [
   { q: "What is asked in the IIM Bangalore UG interview?", a: "Candidates who sat the 2026 IIMB UG interviews told us the panel started with their introduction and their interview form, then picked one thread and cross-questioned on it. Most also got a current-affairs question, a Class 11-12 maths or economics concept, a data science concept and a thinking-on-your-feet question such as a problem nobody has solved with AI." },
@@ -41,6 +44,12 @@ export default function IimbMockInterview() {
   const [camOn, setCamOn] = useState(false);
   const [secs, setSecs] = useState(0);
   const [srOk, setSrOk] = useState(true);
+  // Gemini Live (real-time voice) mode
+  const [live, setLive] = useState(false);
+  const [liveState, setLiveState] = useState("");
+  const [liveCap, setLiveCap] = useState({ panel: "", heard: "" });
+  const [liveCounts, setLiveCounts] = useState({ panel: 0, student: 0 });
+  const [micOff, setMicOff] = useState(false);
 
   const recRef = useRef(null);
   const wantRef = useRef(false);
@@ -52,6 +61,9 @@ export default function IimbMockInterview() {
   const audioRef = useRef(null);
   const cacheRef = useRef({});
   const uidRef = useRef(null);
+  const liveRef = useRef(null);
+  const ctxRef = useRef(null);
+  const logTimer = useRef(null);
 
   useEffect(() => { mutedRef.current = muted; if (muted && typeof window !== "undefined") { window.speechSynthesis?.cancel(); try { audioRef.current?.pause(); } catch {} setSpeaking(null); } }, [muted]);
   useEffect(() => {
@@ -60,7 +72,7 @@ export default function IimbMockInterview() {
     const load = () => { voicesRef.current = window.speechSynthesis?.getVoices?.() || []; };
     load();
     if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = load;
-    return () => { stopListening(); window.speechSynthesis?.cancel(); try { audioRef.current?.pause(); } catch {} stopCam(); };
+    return () => { stopListening(); window.speechSynthesis?.cancel(); try { audioRef.current?.pause(); } catch {} stopCam(); try { liveRef.current?.stop(); } catch {} try { ctxRef.current?.close(); } catch {} };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Answer timer
@@ -193,6 +205,9 @@ export default function IimbMockInterview() {
     // Unlock speech on this tap (mobile browsers need a user gesture)
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis?.speak(u); } catch {}
     try { if (!audioRef.current) audioRef.current = new Audio(); const a = audioRef.current; a.muted = true; a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="; const pp = a.play(); if (pp && pp.catch) pp.catch(() => {}); setTimeout(() => { a.muted = false; }, 300); } catch {}
+    // Live voice needs an AudioContext created inside this tap (mobile browsers)
+    const wantLive = liveSupported() && (LIVE_DEFAULT ? !/[?&]classic=1/.test(window.location.search) : /[?&]live=1/.test(window.location.search));
+    if (wantLive && !ctxRef.current) { try { ctxRef.current = new (window.AudioContext || window.webkitAudioContext)(); ctxRef.current.resume(); } catch { ctxRef.current = null; } }
     sendLeadToCrm({ name: form.name.trim(), phone, email: form.email.trim(), city: form.city.trim(), target: "IIMB UG" }, "register-iimb-ug-mock-interview");
     try {
       const r = await fetch("/api/iimb-mock/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, phone, utm: utm() }) });
@@ -201,18 +216,74 @@ export default function IimbMockInterview() {
       setUid(j.uid); uidRef.current = j.uid; setQ({ text: j.question, speaker: j.speaker, phase: j.phase, index: 0 }); setStage("room"); setSecs(0); setAnswer("");
       setBusy(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (wantLive && ctxRef.current) {
+        try { await startLive(j.uid); return; } catch (lx) { console.warn("Live voice unavailable, using standard mode:", lx?.message); }
+      }
       speak(j.question, j.speaker);
     } catch (ex) { setErr(ex.message); setBusy(false); }
   }
 
+  // ── Gemini Live mode ───────────────────────────────────────────────
+  function saveLog(turns, final = false) {
+    if (!uidRef.current || !turns || !turns.length) return Promise.resolve();
+    return fetch("/api/iimb-mock/live-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uidRef.current, turns, final }) }).catch(() => {});
+  }
+
+  async function startLive(id) {
+    setLive(true); setLiveState("connecting"); setLiveCap({ panel: "", heard: "" }); setLiveCounts({ panel: 0, student: 0 });
+    const lv = new LiveInterview({
+      uid: id,
+      audioCtx: ctxRef.current,
+      onState: (st) => setLiveState(st),
+      onCaption: (c) => setLiveCap((prev) => ({ ...prev, ...c })),
+      onTurns: (turns) => {
+        setLiveCounts({ panel: turns.filter((x) => x.role === "panel").length, student: turns.filter((x) => x.role === "student").length });
+        clearTimeout(logTimer.current);
+        logTimer.current = setTimeout(() => saveLog(turns), 1200);
+      },
+      onEnded: () => finish(),
+      onFail: async (msg, turns) => {
+        // Live dropped mid-interview: save what we have and continue in standard (turn-based) mode
+        liveRef.current = null; setLive(false);
+        await saveLog(turns);
+        const panels = turns.filter((x) => x.role === "panel");
+        const last = panels[panels.length - 1];
+        const lastIsPanel = turns.length && turns[turns.length - 1].role === "panel";
+        if (last && lastIsPanel) {
+          setQ({ text: last.text, speaker: "eco", phase: "live", index: Math.min(panels.length - 1, TOTAL_QUESTIONS - 1) });
+          setAnswered(turns.filter((x) => x.role === "student").length);
+          setErr("The live voice connection dropped. You can keep going here: speak or type your answer and tap Done.");
+        } else {
+          setErr("The live voice connection dropped. Tap End and get report, or refresh to start a new mock.");
+        }
+      },
+    });
+    liveRef.current = lv;
+    try {
+      await Promise.race([lv.start(), new Promise((_, rej) => setTimeout(() => rej(new Error("Live start timed out")), 15000))]);
+    } catch (e) {
+      try { await lv.stop(); } catch {}
+      liveRef.current = null; setLive(false);
+      throw e;
+    }
+  }
+
+  function toggleMic() { const v = !micOff; setMicOff(v); liveRef.current?.setMicMuted(v); }
+
   async function finish() {
     stopListening(); stopAudio(); stopCam();
     setStage("finishing"); setErr("");
+    if (liveRef.current) {
+      const turns = await liveRef.current.stop();
+      liveRef.current = null;
+      clearTimeout(logTimer.current);
+      await saveLog(turns, true);
+    }
     try {
-      const r = await fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid }) });
+      const r = await fetch("/api/iimb-mock/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uidRef.current || uid }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Report failed.");
-      router.push(`/iimb-mock-report/${uid}`);
+      router.push(`/iimb-mock-report/${uidRef.current || uid}`);
     } catch (ex) { setErr(ex.message); }
   }
 
@@ -345,25 +416,32 @@ export default function IimbMockInterview() {
             <section className={s.room}>
               <div className={s.roomTop}>
                 <div>
-                  <div className={s.progress}>Question {qNum} of {TOTAL_QUESTIONS}</div>
-                  <div className={s.bar}><div className={s.barFill} style={{ width: `${(answered / TOTAL_QUESTIONS) * 100}%` }} /></div>
+                  <div className={s.progress}>{live ? `Question ${Math.max(1, Math.min(liveCounts.panel, TOTAL_QUESTIONS))} of ${TOTAL_QUESTIONS} · live` : `Question ${qNum} of ${TOTAL_QUESTIONS}`}</div>
+                  <div className={s.bar}><div className={s.barFill} style={{ width: `${((live ? liveCounts.student : answered) / TOTAL_QUESTIONS) * 100}%` }} /></div>
                 </div>
+                {live ? (
+                <div className={s.tools}>
+                  <button type="button" className={s.btnGhost} onClick={toggleMic}>{micOff ? "🎙️ Mic off · tap to unmute" : "🎙️ Mic on"}</button>
+                  <button type="button" className={s.btnGhost} onClick={finish} disabled={liveCounts.student < MIN_ANSWERS_FOR_REPORT} title={liveCounts.student < MIN_ANSWERS_FOR_REPORT ? `Answer ${MIN_ANSWERS_FOR_REPORT} questions to unlock` : ""}>End and get report</button>
+                </div>
+                ) : (
                 <div className={s.tools}>
                   <button type="button" className={s.btnGhost} onClick={() => setMuted((m) => !m)}>{muted ? "🔇 Voice off" : "🔊 Voice on"}</button>
                   <button type="button" className={s.btnGhost} onClick={() => speak(q.text, q.speaker)} disabled={muted}>↻ Repeat question</button>
                   <button type="button" className={s.btnGhost} onClick={finish} disabled={answered < MIN_ANSWERS_FOR_REPORT || busy} title={answered < MIN_ANSWERS_FOR_REPORT ? `Answer ${MIN_ANSWERS_FOR_REPORT} questions to unlock` : ""}>End and get report</button>
                 </div>
+                )}
               </div>
 
               <div className={s.stage}>
                 {["ds", "eco"].map((k) => (
-                  <div key={k} className={`${s.tile} ${speaking === k || (!speaking && q.speaker === k && !listening) ? s.tileOn : ""}`}>
+                  <div key={k} className={`${s.tile} ${(live ? liveState === "panel" : speaking === k || (!speaking && q.speaker === k && !listening)) ? s.tileOn : ""}`}>
                     <Avatar k={k} />
                     <div className={s.tileName}>{PANEL[k].title}</div>
                     <div className={s.tileTag}>IIMB UG panel</div>
                   </div>
                 ))}
-                <div className={`${s.tile} ${s.selfTile} ${listening ? s.tileOn : ""}`}>
+                <div className={`${s.tile} ${s.selfTile} ${(live ? liveState === "listening" && !micOff : listening) ? s.tileOn : ""}`}>
                   {camOn ? <video ref={videoRef} autoPlay playsInline muted /> : (
                     <div className={s.selfOff}>
                       <div style={{ marginBottom: 8 }}>You</div>
@@ -375,6 +453,23 @@ export default function IimbMockInterview() {
                 </div>
               </div>
 
+              {live ? (
+                <div className={s.answer}>
+                  <div className={s.qBox}>
+                    <div className={s.qWho}>IIMB UG panel <span className={s.qPhase}>· {liveState === "connecting" ? "connecting..." : liveState === "reconnecting" ? "reconnecting..." : liveState === "panel" ? "speaking" : "listening to you"}</span></div>
+                    {liveCap.panel ? <p className={s.qText}>{liveCap.panel}</p> : <p className={`${s.qText} ${s.thinking}`}>{liveState === "connecting" ? "Connecting you to the panel. Allow microphone access when your browser asks." : "The panel is about to begin..."}</p>}
+                  </div>
+                  <div className={s.answerHead} style={{ marginTop: 12 }}>
+                    <span className={`${s.mic} ${liveState === "listening" && !micOff ? s.micOn : ""}`} style={{ cursor: "default" }}>
+                      {micOff ? "🎙️ Mic is off" : liveState === "listening" ? <><span className={s.wave}><i></i><i></i><i></i><i></i></span> Speak naturally, the panel is listening</> : liveState === "panel" ? "🔊 Panel is speaking (you can interrupt)" : "⏳ Connecting..."}
+                    </span>
+                    <span className={s.timer}>{mmss(secs)}</span>
+                  </div>
+                  <div className={s.textarea} style={{ minHeight: 80, color: liveCap.heard ? "#f4f1ea" : "#6f6a63" }} aria-live="polite">{liveCap.heard || "Your words appear here as you speak."}</div>
+                  {err && <p className={s.err} style={{ marginTop: 8 }}>{err}</p>}
+                  <p className={s.fine} style={{ marginTop: 8 }}>Live mode: just talk, there is no button to press. Pause for a second when you finish and the panel will reply. Headphones give the best experience.</p>
+                </div>
+              ) : (<>
               <div className={s.qBox}>
                 <div className={s.qWho}>{PANEL[q.speaker]?.title || "Panel"} <span className={s.qPhase}>· {PHASE_LABEL[q.phase] || "Closing"}</span></div>
                 {busy ? <p className={`${s.qText} ${s.thinking}`}>The panel is noting your answer...</p> : <p className={s.qText}>{q.text}</p>}
@@ -398,6 +493,7 @@ export default function IimbMockInterview() {
                   <p className={s.fine} style={{ marginTop: 8 }}>Tip: aim for 45 to 90 seconds. Real panels interrupt long answers.</p>
                 </div>
               )}
+              </>)}
             </section>
           )}
 
