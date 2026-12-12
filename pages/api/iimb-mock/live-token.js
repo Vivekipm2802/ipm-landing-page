@@ -27,7 +27,11 @@ export default async function handler(req, res) {
   // whatever setup the browser sends, so the prompt and voice stay locked on the server.
   const setup = {
     model: `models/${model}`,
-    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
+      ...(model.includes("extended-thinking") ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+    },
     systemInstruction: { parts: [{ text: liveInstruction(s) }] },
     inputAudioTranscription: {},
     outputAudioTranscription: {},
