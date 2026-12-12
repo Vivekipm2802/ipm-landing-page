@@ -6,10 +6,11 @@ import { catDb } from "../../../lib/catServer";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const MODEL = process.env.IIMB_TTS_MODEL || "gemini-3.8-flash-lite-tts";
-const VOICE = { ds: process.env.IIMB_TTS_VOICE_DS || "Charon", eco: process.env.IIMB_TTS_VOICE_ECO || "Kore" };
+const VOICE = { ds: process.env.IIMB_TTS_VOICE_DS || "Charon", eco: process.env.IIMB_TTS_VOICE_ECO || "Kore", narrator: "Puck" };
 const STYLE = {
   ds: "Calm, thoughtful Indian English male professor interviewing a Class 12 student for IIM Bangalore. Warm but serious, natural conversational pace, clear diction.",
   eco: "Composed, articulate Indian English female professor interviewing a Class 12 student for IIM Bangalore. Friendly but probing, natural conversational pace, clear diction.",
+  narrator: "Upbeat, confident young Indian English narrator for a short social media video. Warm, energetic, clear, brisk pace.",
 };
 
 function wavFromPcm(pcm, rate = 24000) {
