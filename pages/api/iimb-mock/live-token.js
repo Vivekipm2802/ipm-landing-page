@@ -23,10 +23,12 @@ export default async function handler(req, res) {
   if (!s || s.status === "reported" || Date.now() - new Date(s.created_at).getTime() > 3 * 3600 * 1000) return res.status(403).json({ error: "Session not active" });
 
   const now = Date.now();
-  const config = {
-    responseModalities: ["AUDIO"],
+  // With bidiGenerateContentSetup set and no fieldMask, Google uses this setup in full and ignores
+  // whatever setup the browser sends, so the prompt and voice stay locked on the server.
+  const setup = {
+    model: `models/${model}`,
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
     systemInstruction: { parts: [{ text: liveInstruction(s) }] },
-    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
     inputAudioTranscription: {},
     outputAudioTranscription: {},
   };
@@ -38,7 +40,7 @@ export default async function handler(req, res) {
         uses: 1,
         expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
         newSessionExpireTime: new Date(now + 2 * 60 * 1000).toISOString(),
-        liveConnectConstraints: { model: `models/${model}`, config },
+        bidiGenerateContentSetup: setup,
       }),
     });
     const data = await r.json();
