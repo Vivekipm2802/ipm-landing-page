@@ -3,6 +3,7 @@
 // Creates a mock-interview session and returns { uid, question } (the first, fixed panel question).
 import { catDb } from "../../../lib/catServer";
 import { notifyLead } from "../../../lib/leadNotify";
+import { opsAlert } from "../../../lib/opsAlert";
 import { MAJORS, MAX_SESSIONS_PER_DAY, SOP_MAX, openingLine, majorLabel } from "../../../lib/iimbMock";
 
 // IIMB mock interview leads are not CAT leads: they go to the IPM Careers inbox, not the CAT/MBA lead inbox.
@@ -43,7 +44,10 @@ export default async function handler(req, res) {
   const { data, error } = await db.from("iimb_mock_sessions")
     .insert({ name, phone, email, city, major, sop, turns, utm, user_agent: clip(req.headers["user-agent"], 300) })
     .select("uid").single();
-  if (error || !data) return res.status(500).json({ error: "Could not start the interview. Please try again." });
+  if (error || !data) {
+    await opsAlert("iimb-start-failed", `IIMB mock: ${name || "a student"} could not start an interview (database error: ${String(error?.message || "no row").slice(0, 120)}).`, { throttleMin: 15 });
+    return res.status(500).json({ error: "Could not start the interview. Please try again." });
+  }
 
   await notifyLead("IIMB UG Mock Interview", {
     name, phone, email, City: city, Major: majorLabel(major), "Interview form pasted": sop ? `Yes (${sop.length} characters)` : "No",

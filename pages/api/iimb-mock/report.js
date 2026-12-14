@@ -7,6 +7,7 @@
 import { catDb } from "../../../lib/catServer";
 import { MIN_ANSWERS_FOR_REPORT, pairQA } from "../../../lib/iimbMock";
 import { ask, askClaude, reportPrompt, safeParse, normaliseReport } from "../../../lib/iimbMockServer";
+import { opsAlert } from "../../../lib/opsAlert";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const LOCK_SECS = 170; // longer than one Claude attempt, so two tabs never pay for two reports
@@ -50,6 +51,7 @@ export default async function handler(req, res) {
   }
   if (!report) {
     await db.from("iimb_mock_sessions").update({ report_started_at: null }).eq("uid", uid);
+    await opsAlert("iimb-report-failed", `IIMB mock: the AI could not write the report for ${s.name || "a student"}. The report page keeps retrying by itself. Report link: https://register.ipmcareer.com/iimb-mock-report/${uid}`, { throttleMin: 20 });
     return res.status(502).json({ error: "The report could not be generated right now. Please tap retry in a minute." });
   }
 

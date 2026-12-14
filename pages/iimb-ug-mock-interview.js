@@ -68,6 +68,14 @@ function CallPreview() {
 }
 const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
 
+// Tells the team (WhatsApp + email, throttled) when a student hits a problem
+function reportGlitch(uid, kind, msg) {
+  try {
+    const body = JSON.stringify({ uid: uid || null, kind, msg: String(msg || "").slice(0, 200) });
+    if (!(navigator.sendBeacon && navigator.sendBeacon("/api/iimb-mock/glitch", new Blob([body], { type: "application/json" })))) fetch("/api/iimb-mock/glitch", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch {}
+}
+
 export default function IimbMockInterview() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", phone: "", email: "", city: "", major: "ds", sop: "" });
@@ -206,7 +214,7 @@ export default function IimbMockInterview() {
       }
       setAnswer((finalRef.current + interim).replace(/\s+/g, " ").trimStart());
     };
-    rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { setErr("Microphone access was blocked. Allow the mic in your browser, or type your answer below."); wantRef.current = false; setListening(false); } };
+    rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { reportGlitch(uidRef.current, "mic-blocked", e.error); setErr("Microphone access was blocked. Allow the mic in your browser, or type your answer below."); wantRef.current = false; setListening(false); } };
     rec.onend = () => { if (wantRef.current) { try { rec.start(); } catch { setListening(false); } } else setListening(false); };
     recRef.current = rec; wantRef.current = true; setListening(true); setErr("");
     try { rec.start(); } catch { setListening(false); }
@@ -260,7 +268,7 @@ export default function IimbMockInterview() {
         try { await startLive(j.uid); return; } catch (lx) { console.warn("Live voice unavailable, using standard mode:", lx?.message); }
       }
       speak(j.question, j.speaker);
-    } catch (ex) { setErr(ex.message); setBusy(false); }
+    } catch (ex) { if (!/valid|enter your|Please enter|limit|already|today/i.test(ex.message || "")) reportGlitch(null, "start-failed", ex.message); setErr(ex.message); setBusy(false); }
   }
 
   // ── Gemini Live mode ───────────────────────────────────────────────
@@ -292,7 +300,7 @@ export default function IimbMockInterview() {
         if (last && lastIsPanel) {
           setQ({ text: last.text, speaker: "eco", phase: "live", index: Math.min(panels.length - 1, TOTAL_QUESTIONS - 1) });
           setAnswered(turns.filter((x) => x.role === "student").length);
-          setErr("The live voice connection dropped. You can keep going here: speak or type your answer and tap Done.");
+          reportGlitch(uidRef.current, "live-dropped", msg); setErr("The live voice connection dropped. You can keep going here: speak or type your answer and tap Done.");
         } else {
           setErr("The live voice connection dropped. Tap End and get report, or refresh to start a new mock.");
         }
@@ -327,7 +335,7 @@ export default function IimbMockInterview() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Report failed.");
       router.push(`/iimb-mock-report/${uidRef.current || uid}`);
-    } catch (ex) { setErr(ex.message); }
+    } catch (ex) { reportGlitch(uidRef.current || uid, "report-failed", ex.message); setErr(ex.message); }
   }
 
   async function submit() {
@@ -349,7 +357,7 @@ export default function IimbMockInterview() {
       setQ({ text: j.question, speaker: j.speaker, phase: j.phase, index: j.index });
       setBusy(false);
       speak(j.question, j.speaker);
-    } catch (ex) { setErr(ex.message); setBusy(false); }
+    } catch (ex) { reportGlitch(uidRef.current || uid, "next-failed", ex.message); setErr(ex.message); setBusy(false); }
   }
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));

@@ -5,6 +5,7 @@
 import { catDb } from "../../../lib/catServer";
 import { TOTAL_QUESTIONS, ANSWER_MAX, planFor, closingLine, isRepeatRequest, MAX_REPEATS_PER_QUESTION } from "../../../lib/iimbMock";
 import { ask, turnPrompt, cleanLine } from "../../../lib/iimbMockServer";
+import { opsAlert } from "../../../lib/opsAlert";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -77,7 +78,10 @@ export default async function handler(req, res) {
       try { const out = await ask({ tier: "question", prompt: turnPrompt({ ...s, turns }, asked) }); text = cleanLine(out.text); model = out.model; } catch {}
     }
   }
-  if (!text || text.length < 8) text = FALLBACK[step.phase];
+  if (!text || text.length < 8) {
+    text = FALLBACK[step.phase];
+    await opsAlert("iimb-question-fallback", `IIMB mock: the AI did not answer in time, so ${s.name || "a student"} got a standard backup question (${step.phase}). The interview continues normally. If this repeats, the Gemini limit is probably used up.`, { throttleMin: 30 });
+  }
 
   turns.push({ role: "panel", speaker: step.lead, phase: step.phase, text, model: model || "fallback", at: new Date().toISOString() });
   await db.from("iimb_mock_sessions").update({ turns, updated_at: new Date().toISOString() }).eq("uid", uid);

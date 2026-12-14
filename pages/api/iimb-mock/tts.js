@@ -3,6 +3,7 @@
 // Only works for a real, live interview session (so the endpoint cannot be used as a free TTS service).
 // The client falls back to the browser's own voice if this fails or is slow.
 import { catDb } from "../../../lib/catServer";
+import { opsAlert } from "../../../lib/opsAlert";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const MODEL = process.env.IIMB_TTS_MODEL || "gemini-3.8-flash-lite-tts";
@@ -68,7 +69,11 @@ export default async function handler(req, res) {
     console.error("iimb-mock tts (styled) failed:", e?.name === "AbortError" ? "timeout" : e?.message);
     try { audio = await synth(text, speaker, false); } catch (e2) { console.error("iimb-mock tts failed:", e2?.name === "AbortError" ? "timeout" : e2?.message); }
   }
-  if (!audio) return res.status(502).json({ error: "TTS unavailable" });
+  if (!audio) {
+    // Once a day at most: the free Gemini voice quota is used up, students now hear the browser voice
+    await opsAlert("iimb-voice-unavailable", "IIMB mock: the natural professor voice is unavailable right now (usually the free daily Gemini voice limit). Students still get their interview, but hear the browser's robotic voice until the limit resets at about 1:30 PM IST. Turning on Gemini billing fixes this.", { throttleMin: 720 });
+    return res.status(502).json({ error: "TTS unavailable" });
+  }
   res.setHeader("Content-Type", "audio/wav");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-TTS-Ms", String(Date.now() - t0));
