@@ -44,7 +44,9 @@ export default async function handler(req, res) {
     while (k > 0 && turns[k].repeat) { if (turns[k].role === "panel") repeatsSoFar++; k--; }
     const orig = [...turns].reverse().find((t) => t.role === "panel" && !t.repeat);
     if (orig && orig.phase !== "closing" && repeatsSoFar < MAX_REPEATS_PER_QUESTION) {
-      const text = `Sure. ${orig.text.replace(/^(no worries|okay|ok|fair enough|alright|right|good|thank you)[^.?!]*[.!]\s*/i, "")}`;
+      let body = orig.text.replace(/^(no worries|okay|ok|fair enough|alright|right|good|thank you)[^.?!]*[.!]\s*/i, "");
+      for (let n = 0; n < 3; n++) body = body.replace(/^(please have a seat|we have read your interview form|to begin)[.,]\s*/i, "");
+      const text = `Sure. ${body.charAt(0).toUpperCase()}${body.slice(1)}`;
       const now = new Date().toISOString();
       turns.push({ role: "student", text: answer, at: now, repeat: true });
       turns.push({ role: "panel", speaker: orig.speaker, phase: orig.phase, text, repeat: true, at: now });
