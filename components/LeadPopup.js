@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import c from "../pages/CatCalc.module.css";
 
-export default function LeadPopup({ open, onClose, onSubmit, busy, error, values, onChange, title = "Almost there", sub, cta = "Show my result", emailOptional = true, categories = null, categoryLabel = "Category", categoryOptional = true }) {
+export default function LeadPopup({ open, onClose, onSubmit, busy, error, values, onChange, title = "Almost there", sub, cta = "Show my result", emailOptional = true, categories = null, categoryLabel = "Category", categoryOptional = true, showConsent = false }) {
   const nameRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -53,6 +53,13 @@ export default function LeadPopup({ open, onClose, onSubmit, busy, error, values
               ))}
             </div>
           </>
+        )}
+
+        {showConsent && (
+          <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "10px 0 4px", fontSize: ".8rem", lineHeight: 1.45, cursor: "pointer", textAlign: "left" }}>
+            <input type="checkbox" checked={!!values.consent} onChange={(e) => set("consent", e.target.checked)} style={{ marginTop: 2, accentColor: "#f9a01b", flex: "0 0 auto" }} />
+            <span>Share my details with MBA colleges that accept my percentile, so they can contact me about admission. (Optional)</span>
+          </label>
         )}
 
         {error && <div className={c.error} role="alert">{error}</div>}

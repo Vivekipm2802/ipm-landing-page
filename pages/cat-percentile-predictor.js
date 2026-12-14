@@ -9,6 +9,7 @@ import s from "./CatPlanner.module.css";
 import t from "./CatTools.module.css";
 import LeadPopup from "../components/LeadPopup";
 import OpenMbaForms from "../components/OpenMbaForms";
+import PlanBPanel from "../components/PlanBPanel";
 import { sendLeadToCrm } from "../lib/crm";
 import { PATTERN, MAX_TOTAL, APPEARED, CURVES, TARGETS, predictAll, marksNeeded } from "../lib/catPercentile";
 import { CATEGORIES, IIMS } from "../lib/iimCallData";
@@ -112,7 +113,7 @@ export default function CatPercentilePredictor() {
     try {
       fetch("/api/cat-predictor-lead", {
         method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tool: "percentile", ...lead, inputs: { mode, ...scores }, outputs: { total: r.total, overall: r.overall.main, VARC: r.VARC.main, DILR: r.DILR.main, QA: r.QA.main }, utm: pickUtm(router.query) }),
+        body: JSON.stringify({ tool: "percentile", ...lead, partner_consent: !!lead.consent, inputs: { mode, ...scores }, outputs: { total: r.total, overall: r.overall.main, VARC: r.VARC.main, DILR: r.DILR.main, QA: r.QA.main }, utm: pickUtm(router.query) }),
       }).catch(() => {});
     } catch {}
     setTimeout(() => resRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -200,6 +201,7 @@ export default function CatPercentilePredictor() {
                 <a className={t.textLink} href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
               </div>
               <p className={s.note} style={{ marginTop: 14 }}>An estimate from real past results, not an official IIM conversion. Slot normalisation and this year’s paper decide your actual percentile.</p>
+              <PlanBPanel percentile={res.overall.below ? null : res.overall.main} below={!!res.overall.below} lead={lead} src="pct-predictor" />
               <div style={{ marginTop: 18, textAlign: "left" }}>
                 <OpenMbaForms percentile={res.overall.below ? null : res.overall.main} src="pct-predictor" />
               </div>
@@ -217,6 +219,7 @@ export default function CatPercentilePredictor() {
           onChange={setLead}
           sub="Tell us who you are and we will show your percentile right away."
           cta="Show my percentile"
+          showConsent
           categories={CATEGORIES}
           categoryLabel="Category (for IIM cutoffs)"
         />

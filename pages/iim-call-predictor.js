@@ -9,6 +9,7 @@ import s from "./CatPlanner.module.css";
 import t from "./CatTools.module.css";
 import LeadPopup from "../components/LeadPopup";
 import OpenMbaForms from "../components/OpenMbaForms";
+import PlanBPanel from "../components/PlanBPanel";
 import { sendLeadToCrm } from "../lib/crm";
 import { IIMS, CATEGORIES, STATUS, evaluate } from "../lib/iimCallData";
 
@@ -106,7 +107,7 @@ export default function IimCallPredictor() {
     try {
       fetch("/api/cat-predictor-lead", {
         method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tool: "call", name: f.name, phone: f.phone, email: f.email, category: f.category, inputs: { ...p, degree: f.degree, noCat }, outputs: { clears: out.filter((r) => !["below", "acad", "target"].includes(r.status)).map((r) => r.iim.id) }, utm: pickUtm(router.query) }),
+        body: JSON.stringify({ tool: "call", name: f.name, phone: f.phone, email: f.email, category: f.category, partner_consent: !!f.consent, inputs: { ...p, degree: f.degree, noCat }, outputs: { clears: out.filter((r) => !["below", "acad", "target"].includes(r.status)).map((r) => r.iim.id) }, utm: pickUtm(router.query) }),
       }).catch(() => {});
     } catch {}
     setTimeout(() => resRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -198,6 +199,7 @@ export default function IimCallPredictor() {
                 {list.map((r) => <IimCard key={r.iim.id} r={r} p={profile} />)}
               </div>
 
+              {!shown.noCat && <PlanBPanel percentile={num(shown.o)} lead={shown} src="call-predictor" />}
               <div style={{ marginTop: 18 }}>
                 <OpenMbaForms percentile={shown.noCat ? null : num(shown.o)} src="call-predictor" title="Non-IIM MBA forms open now" />
               </div>
@@ -220,6 +222,7 @@ export default function IimCallPredictor() {
           onChange={setF}
           sub={`Tell us who you are and we will check all ${IIMS.length} IIMs for you right away.`}
           cta={noCat ? "Show what each IIM needs" : "Show my IIM calls"}
+          showConsent
         />
 
         <article className={s.article}>

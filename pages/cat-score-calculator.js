@@ -79,7 +79,7 @@ const FAQS = [
 ];
 
 export default function CatScoreCalculator() {
-  const [form, setForm] = useState({ mobile: "", email: "", category: "", city: "" });
+  const [form, setForm] = useState({ mobile: "", email: "", category: "", city: "", consent: false });
   const [mode, setMode] = useState("link");
   const [sheetUrl, setSheetUrl] = useState("");
   const [file, setFile] = useState(null);
@@ -221,6 +221,7 @@ export default function CatScoreCalculator() {
         email: form.email.trim(),
         category: form.category,
         city: form.city.trim(),
+        partner_consent: !!form.consent,
       };
       if (mode === "link") payload.url = sheetUrl.trim();
       else payload.html = await file.text();
@@ -439,6 +440,11 @@ export default function CatScoreCalculator() {
 
               <label className={c.label} htmlFor="cat-city">City <span className={c.optional}>(optional)</span></label>
               <input id="cat-city" className={c.input} type="text" placeholder="e.g. Delhi" value={form.city} onChange={update("city")} autoComplete="address-level2" />
+
+              <label style={{ display: "flex", gap: 8, alignItems: "flex-start", margin: "12px 0 4px", fontSize: ".8rem", lineHeight: 1.45, cursor: "pointer", textAlign: "left" }}>
+                <input type="checkbox" checked={!!form.consent} onChange={(e) => setForm((prev) => ({ ...prev, consent: e.target.checked }))} style={{ marginTop: 2, accentColor: "#f9a01b", flex: "0 0 auto" }} />
+                <span>Share my details with MBA colleges that accept my percentile, so they can contact me about admission. (Optional)</span>
+              </label>
 
               {modalError && <div className={c.error} role="alert">{modalError}</div>}
 

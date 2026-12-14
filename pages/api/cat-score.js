@@ -61,6 +61,7 @@ export default async function handler(req, res) {
   const phone = clip(b.phone, 20).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
   const category = clip(b.category, 20);
   const city = clip(b.city, 80);
+  const consent = b.partner_consent === true;
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: "Please enter a valid email address." });
   if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: "Please enter a valid 10-digit mobile number." });
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
       await catDb().from("cat_score_failures").insert({ name, email, phone, category, city, url: clip(b.url, 500) || null, input_mode: b.html ? "upload" : "link", reason: clip(reason, 300) });
     } catch {}
   };
-  const ping = (extra = {}) => notifyLead("CAT Score Calculator", { name, phone, email, Category: category, City: city, ...extra }, "https://register.ipmcareer.com/cat-score-calculator");
+  const ping = (extra = {}) => notifyLead("CAT Score Calculator", { name, phone, email, Category: category, City: city, ...extra, "OK to share with colleges": consent ? "Yes" : "No" }, "https://register.ipmcareer.com/cat-score-calculator");
 
   let html = "", responseUrl = null, mode = "link";
   if (typeof b.html === "string" && b.html.length > 0) {
@@ -113,6 +114,7 @@ export default async function handler(req, res) {
     response_url: responseUrl,
     input_mode: mode,
     ...scoreColumns(result),
+    ...(consent ? { partner_consent: true } : {}),
   };
 
   // Same student, same sheet → update the earlier scorecard instead of adding a duplicate
