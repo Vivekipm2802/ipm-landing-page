@@ -338,7 +338,7 @@ export default function IimbMockInterview() {
       const r = await fetch("/api/iimb-mock/next", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid, answer: text }) });
       const j = await r.json();
       if (!r.ok && !j.done) throw new Error(j.error || "Something went wrong. Tap Done again.");
-      setAnswered((n) => n + 1); setAnswer(""); finalRef.current = ""; setSecs(0);
+      if (!j.repeat) setAnswered((n) => n + 1); setAnswer(""); finalRef.current = ""; setSecs(0);
       if (j.done) {
         setQ({ text: j.closing || "Thank you. That is all from our side.", speaker: j.speaker || "ds", phase: "closing", index: TOTAL_QUESTIONS });
         setBusy(false);

@@ -1,11 +1,15 @@
 // POST /api/iimb-mock/report
 // Body: { uid }
-// Ends the interview (if still live) and builds the feedback report once. Returns { ok: true, uid }.
+// Builds the feedback report once, with Claude Opus (ANTHROPIC_API_KEY). If Claude is unavailable it falls back
+// to Gemini so the student is never left without a report.
+// Returns 200 { ok, uid } when the report exists, 202 { pending } while another request is already writing it,
+// 400 for too-short interviews and 502 if every model failed (the report page retries).
 import { catDb } from "../../../lib/catServer";
-import { MIN_ANSWERS_FOR_REPORT } from "../../../lib/iimbMock";
-import { ask, reportPrompt, safeParse, normaliseReport } from "../../../lib/iimbMockServer";
+import { MIN_ANSWERS_FOR_REPORT, pairQA } from "../../../lib/iimbMock";
+import { ask, askClaude, reportPrompt, safeParse, normaliseReport } from "../../../lib/iimbMockServer";
 
 const UUID = /^[0-9a-f-]{36}$/i;
+const LOCK_SECS = 170; // longer than one Claude attempt, so two tabs never pay for two reports
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Only POST allowed" });
@@ -20,20 +24,37 @@ export default async function handler(req, res) {
   if (s.report) return res.status(200).json({ ok: true, uid });
 
   const turns = Array.isArray(s.turns) ? s.turns : [];
-  const answers = turns.filter((t) => t.role === "student").length;
-  if (answers < MIN_ANSWERS_FOR_REPORT) return res.status(400).json({ error: `Answer at least ${MIN_ANSWERS_FOR_REPORT} questions to get a report.` });
+  if (pairQA(turns).length < MIN_ANSWERS_FOR_REPORT) return res.status(400).json({ error: `Answer at least ${MIN_ANSWERS_FOR_REPORT} questions to get a report.` });
 
-  const { qa, prompt } = reportPrompt(s);
+  // Take the lock (only one request writes the report)
+  const staleBefore = new Date(Date.now() - LOCK_SECS * 1000).toISOString();
+  const { data: locked } = await db.from("iimb_mock_sessions")
+    .update({ report_started_at: new Date().toISOString() })
+    .eq("uid", uid).is("report", null)
+    .or(`report_started_at.is.null,report_started_at.lt.${staleBefore}`)
+    .select("uid");
+  if (!locked || !locked.length) return res.status(202).json({ pending: true, uid });
+
+  const { qa, delivery, prompt } = reportPrompt(s);
+  const validate = (txt) => normaliseReport(safeParse(txt), qa, { delivery, sop: s.sop || "" });
   let report = null;
   try {
-    const out = await ask({ tier: "report", prompt, json: true, maxTokens: 16000, temperature: 0.4, validate: (txt) => normaliseReport(safeParse(txt), qa) });
-    report = out.value;
-    if (report) report.model = out.model;
-  } catch (e) { console.error("iimb-mock report: all models failed", e?.message); }
-  if (!report) return res.status(502).json({ error: "The report could not be generated right now. Please tap retry in a minute." });
+    const out = await askClaude({ prompt, validate });
+    report = out.value; report.model = out.model;
+  } catch (e) {
+    console.error("iimb-mock report: Claude failed, falling back to Gemini:", e?.name === "AbortError" ? "timeout" : e?.message);
+    try {
+      const out = await ask({ tier: "report", prompt, json: true, maxTokens: 16000, temperature: 0.4, validate });
+      report = out.value; report.model = out.model;
+    } catch (e2) { console.error("iimb-mock report: all models failed", e2?.message); }
+  }
+  if (!report) {
+    await db.from("iimb_mock_sessions").update({ report_started_at: null }).eq("uid", uid);
+    return res.status(502).json({ error: "The report could not be generated right now. Please tap retry in a minute." });
+  }
 
   await db.from("iimb_mock_sessions").update({ report, overall_score: report.overall, status: "reported", updated_at: new Date().toISOString() }).eq("uid", uid);
   return res.status(200).json({ ok: true, uid });
 }
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300 };

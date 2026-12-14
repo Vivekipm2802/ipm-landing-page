@@ -165,3 +165,18 @@
 .tileDim .photoTile img { filter: saturate(.85) brightness(.85); }
 .tileLabel { position: absolute; left: 10px; bottom: 9px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; font-size: .76rem; font-weight: 800; color: #fff; background: rgba(0,0,0,0.5); backdrop-filter: blur(6px); border-radius: 8px; padding: 4px 9px; }
 .tileLive { position: absolute; top: 9px; left: 10px; z-index: 2; }
+
+/* ── Report v2: progress, delivery, form review, practice questions ── */
+.up { color: #4ade80; font-weight: 700; }
+.down { color: #f87171; font-weight: 700; }
+.disclaimer { margin: 16px 0 0; font-size: 0.8rem; line-height: 1.5; color: #9a948b; border-top: 1px solid rgba(236,232,225,0.1); padding-top: 12px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 6px; }
+.stats > div { background: rgba(236,232,225,0.05); border: 1px solid rgba(236,232,225,0.1); border-radius: 14px; padding: 12px 10px; text-align: center; }
+.stats b { display: block; font-size: 1.35rem; color: #f9a01b; line-height: 1.2; }
+.stats span { display: block; font-size: 0.78rem; color: #a9a39a; margin-top: 2px; }
+.formLine { border-left: 3px solid #f9a01b; padding: 4px 0 4px 14px; margin: 14px 0; }
+.formQuote { margin: 0 0 6px; font-style: italic; color: #f4f1ea; font-size: 0.98rem; line-height: 1.5; }
+.practice { margin: 8px 0 0; padding-left: 22px; }
+.practice li { margin: 0 0 12px; color: #f4f1ea; line-height: 1.5; }
+.practice li span { display: block; font-size: 0.82rem; color: #a9a39a; margin-top: 2px; }
+.ansMeta { margin: -4px 0 10px; font-size: 0.8rem; color: #a9a39a; }

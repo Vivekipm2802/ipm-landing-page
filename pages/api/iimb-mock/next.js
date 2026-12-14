@@ -3,7 +3,7 @@
 // Saves the student's answer and returns the panel's next question, or { done: true, closing } after the last one.
 // The transcript lives on the server, so the client cannot rewrite earlier turns.
 import { catDb } from "../../../lib/catServer";
-import { TOTAL_QUESTIONS, ANSWER_MAX, planFor, closingLine } from "../../../lib/iimbMock";
+import { TOTAL_QUESTIONS, ANSWER_MAX, planFor, closingLine, isRepeatRequest, MAX_REPEATS_PER_QUESTION } from "../../../lib/iimbMock";
 import { ask, turnPrompt, cleanLine } from "../../../lib/iimbMockServer";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -38,8 +38,24 @@ export default async function handler(req, res) {
   // Double submit (network retry): the panel question is already waiting, return it again
   if (last && last.role !== "panel") return res.status(409).json({ error: "Please wait for the next question." });
 
+  // "Can you repeat the question?" -> the panel repeats it, like a real panel. Not an answer, not scored.
+  if (isRepeatRequest(answer)) {
+    let k = turns.length - 1, repeatsSoFar = 0;
+    while (k > 0 && turns[k].repeat) { if (turns[k].role === "panel") repeatsSoFar++; k--; }
+    const orig = [...turns].reverse().find((t) => t.role === "panel" && !t.repeat);
+    if (orig && orig.phase !== "closing" && repeatsSoFar < MAX_REPEATS_PER_QUESTION) {
+      const text = `Sure. ${orig.text.replace(/^(no worries|okay|ok|fair enough|alright|right|good|thank you)[^.?!]*[.!]\s*/i, "")}`;
+      const now = new Date().toISOString();
+      turns.push({ role: "student", text: answer, at: now, repeat: true });
+      turns.push({ role: "panel", speaker: orig.speaker, phase: orig.phase, text, repeat: true, at: now });
+      await db.from("iimb_mock_sessions").update({ turns, updated_at: now }).eq("uid", uid);
+      const idx = turns.filter((t) => t.role === "panel" && !t.repeat).length - 1;
+      return res.status(200).json({ done: false, repeat: true, question: text, speaker: orig.speaker, phase: orig.phase, index: idx });
+    }
+  }
+
   turns.push({ role: "student", text: answer, at: new Date().toISOString() });
-  const asked = turns.filter((t) => t.role === "panel").length;
+  const asked = turns.filter((t) => t.role === "panel" && !t.repeat).length;
 
   if (asked >= TOTAL_QUESTIONS) {
     const closing = closingLine(s.name);
