@@ -117,8 +117,8 @@ export default function PercentileFinder({ band = null }) {
         {coupon && <p className={s.meta}>Code <b>{coupon.code}</b>{coupon.text && !/use it while|source code/.test(coupon.text) ? ` (${coupon.text})` : ""}</p>}
         <div className={s.actions}>
           <a className={s.apply} href={a.href} target="_blank" rel={a.partner ? "noopener noreferrer nofollow" : "noopener noreferrer"}>{a.label} ↗</a>
-          <a className={s.cal} href={c.source} target="_blank" rel="noopener noreferrer">Official source</a>
         </div>
+        <a className={f.srcLink} href={c.source} target="_blank" rel="noopener noreferrer">Source: official {c.source.toLowerCase().endsWith(".pdf") ? "brochure (PDF)" : "admissions page"} ↗</a>
       </article>
     );
   };
@@ -200,8 +200,7 @@ export default function PercentileFinder({ band = null }) {
                   </div>
                   <h3 className={s.name}>{x.name}</h3>
                   {x.city && <p className={s.prog}>{x.city}</p>}
-                  {(x.exams || []).length > 0 && <div className={s.chips}>{x.exams.slice(0, 7).map((e) => <span key={e} className={s.chip}>{e}</span>)}</div>}
-                  {x.catNote && <p className={s.meta}>{x.catNote}</p>}
+                  {x.catNote ? <p className={s.meta}>{x.catNote}</p> : (x.exams || []).length > 0 && <p className={s.meta}><b>Accepts:</b> {x.exams.join(", ")}</p>}
                   {x.deadline && <p className={s.meta}>Last date <b>{fmtDate(x.deadline)}</b></p>}
                   {coupon && <p className={s.meta}>Code <b>{coupon.code}</b>{coupon.text && !/use it while|source code/.test(coupon.text) ? ` (${coupon.text})` : ""}</p>}
                   <div className={s.actions}>

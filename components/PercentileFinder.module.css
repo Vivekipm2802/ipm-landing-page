@@ -25,3 +25,5 @@
 .cta { width: 100%; height: 46px; border: 0; border-radius: 12px; background: #f9a01b; color: #14110b; font-weight: 800; font-size: .98rem; cursor: pointer; }
 .cta:disabled { opacity: .6; }
 .fine { margin: 8px 0 0; font-size: .7rem; color: #8a857c; line-height: 1.45; }
+.srcLink { display: inline-block; margin-top: 2px; font-size: .76rem; font-weight: 600; color: #a9a39a; text-decoration: underline; text-underline-offset: 3px; }
+.srcLink:hover { color: #f9a01b; }

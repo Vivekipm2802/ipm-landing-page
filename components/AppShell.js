@@ -342,7 +342,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
             </div>
           )}
         </main>
-        {isCatPage && !['/mba-application-forms', '/cat-score-calculator', '/cat-percentile-predictor', '/iim-call-predictor', '/cat-2026-analysis', '/xat-score-calculator'].includes(router.pathname) && <CatAlertsBell />}
+        {isCatPage && !router.pathname.startsWith('/mba-colleges-') && !['/mba-application-forms', '/cat-score-calculator', '/cat-percentile-predictor', '/iim-call-predictor', '/cat-2026-analysis', '/xat-score-calculator'].includes(router.pathname) && <CatAlertsBell />}
       </div>
     </div>
   );
