@@ -5,6 +5,9 @@ import { catDb } from "../../../lib/catServer";
 import { notifyLead } from "../../../lib/leadNotify";
 import { MAJORS, MAX_SESSIONS_PER_DAY, SOP_MAX, openingLine, majorLabel } from "../../../lib/iimbMock";
 
+// IIMB mock interview leads are not CAT leads: they go to the IPM Careers inbox, not the CAT/MBA lead inbox.
+const IIMB_LEADS_TO = process.env.IIMB_LEADS_TO || "ipmcareeronline@gmail.com";
+
 const clip = (v, n = 200) => String(v == null ? "" : v).trim().slice(0, n);
 
 export default async function handler(req, res) {
@@ -45,7 +48,7 @@ export default async function handler(req, res) {
   await notifyLead("IIMB UG Mock Interview", {
     name, phone, email, City: city, Major: majorLabel(major), "Interview form pasted": sop ? `Yes (${sop.length} characters)` : "No",
     Report: `https://register.ipmcareer.com/iimb-mock-report/${data.uid}`, ...(utm || {}),
-  }, "https://register.ipmcareer.com/iimb-ug-mock-interview");
+  }, "https://register.ipmcareer.com/iimb-ug-mock-interview", IIMB_LEADS_TO);
 
   return res.status(200).json({ uid: data.uid, question, speaker: "eco", phase: "intro", index: 0 });
 }
