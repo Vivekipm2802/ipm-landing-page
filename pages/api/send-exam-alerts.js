@@ -140,7 +140,7 @@ function buildEmailHTML({ examName, lastDate, daysLeft, commandCenterUrl, extraH
 // Masters' Union only: discount code + tracked programme links (code from MU, for IPM Careers students)
 function muCouponHtml(examName, src) {
   if (!/masters'? ?union/i.test(String(examName || ''))) return '';
-  const progs = [['mu-tbm', 'Tech & Business Mgmt'], ['mu-fne', 'Finance & Economics'], ['mu-psm', 'Psychology & Marketing'], ['mu-dsai', 'Data Science & AI'], ['mu-robotics', 'Robotics & AI']];
+  const progs = [['mu-tbm', 'Tech & Business Mgmt'], ['mu-fne', 'Finance & Economics'], ['mu-psm', 'Psychology & Marketing'], ['mu-dsai', 'Data Science & AI'], ['mu-robotics', 'Robotics & AI'], ['mu-csai', 'Computer Science & AI'], ['mu-biotech', 'Biotechnology']];
   const links = progs.map(([g, l]) => `<a href="https://register.ipmcareer.com/go/${g}?src=${src}" style="display:inline-block;margin:4px 4px 0 0;padding:6px 12px;border-radius:999px;border:1px solid #334155;color:#e2e8f0;font-size:12px;font-weight:600;text-decoration:none;">${l}</a>`).join('');
   return `<div style="background:#1a1306;border:1px dashed #f9a01b88;border-radius:14px;padding:16px 18px;margin-bottom:24px;">
               <div style="color:#f1f5f9;font-size:14px;font-weight:700;">🎟️ 20% off for IPM Careers students</div>
