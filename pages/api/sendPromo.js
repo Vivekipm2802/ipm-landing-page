@@ -2,6 +2,7 @@ import { infoTransport } from "../../lib/mail";
 
 
 import { promotemplate } from '../../templates/promotemplate';
+import { INFO_DOWN } from "../../lib/mail";
 
 
 // Import the nodemailer library
@@ -46,6 +47,8 @@ const sendEmail = async ({ email,name,uid }) => {
 
 
 export default async (req, res) => {
+  // 19 Dec 2026: info@ mailbox down; mail goes via Gmail, and bulk student email from Gmail is not allowed.
+  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused while info@ipmcareer.com is down" });
  
   if (req.method === 'POST') {
     const data = req?.body?.record;

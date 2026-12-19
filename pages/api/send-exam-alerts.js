@@ -14,6 +14,7 @@ import { createClient } from '@supabase/supabase-js';
 import { sharedMailer } from "../../lib/mail";
 import nodemailer from 'nodemailer';
 import { AIR1_FORMS } from '../../lib/air1FormsData';
+import { INFO_DOWN } from "../../lib/mail";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -198,6 +199,8 @@ async function sendDatesOutEmail({ to, examName, lastDate, link }) {
 
 // ── Main handler ─────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
+  // 19 Dec 2026: info@ mailbox down; mail goes via Gmail, and bulk student email from Gmail is not allowed.
+  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused while info@ipmcareer.com is down" });
   if (req.method !== 'GET') return res.status(405).end();
 
   // Auth check — verify Vercel cron secret from Authorization header

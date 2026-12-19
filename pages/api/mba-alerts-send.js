@@ -3,6 +3,7 @@
 // and forms they were waiting for that have now opened. ?dry=1 reports without sending.
 import { catDb } from "../../lib/catPlannerServer";
 import { todayIST, dueToday, isOpenNow, formById, buildEmail, mailer } from "../../lib/mbaAlerts";
+import { INFO_DOWN } from "../../lib/mail";
 
 function authorised(req) {
   const got = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -22,6 +23,8 @@ async function all(q) {
 }
 
 export default async function handler(req, res) {
+  // 19 Dec 2026: info@ mailbox down; mail goes via Gmail, and bulk student email from Gmail is not allowed.
+  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused while info@ipmcareer.com is down" });
   if (!authorised(req)) return res.status(401).json({ error: "Unauthorized" });
   const dry = req.query.dry === "1";
   const max = Math.max(1, Math.min(2000, parseInt(process.env.MBA_ALERTS_MAX || "400", 10)));
