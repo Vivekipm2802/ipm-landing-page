@@ -27,8 +27,7 @@ async function all(q) {
 }
 
 export default async function handler(req, res) {
-  // 19 Dec 2026: info@ mailbox down; mail goes via Gmail, and bulk student email from Gmail is not allowed.
-  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused while info@ipmcareer.com is down" });
+  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused: RESEND_API_KEY is not set" });
   if (!authorised(req)) return res.status(401).json({ error: "Unauthorized" });
   const event = String(req.query.event || "");
   if (!EVENTS[event]) return res.status(400).json({ error: `event must be one of: ${Object.keys(EVENTS).join(", ")}` });

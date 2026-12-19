@@ -199,8 +199,7 @@ async function sendDatesOutEmail({ to, examName, lastDate, link }) {
 
 // ── Main handler ─────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
-  // 19 Dec 2026: info@ mailbox down; mail goes via Gmail, and bulk student email from Gmail is not allowed.
-  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused while info@ipmcareer.com is down" });
+  if (INFO_DOWN) return res.status(200).json({ ok: true, skipped: "bulk email paused: RESEND_API_KEY is not set" });
   if (req.method !== 'GET') return res.status(405).end();
 
   // Auth check — verify Vercel cron secret from Authorization header
