@@ -1,17 +1,6 @@
-// pages/api/gemini-live-token.js
-// Returns the API key for client-side Gemini Live API WebSocket connection
-// Key is kept server-side in env vars, fetched only when needed
-
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    return res.status(500).json({ error: 'GEMINI_API_KEY not configured' });
-  }
-
-  // Return the key for client-side WebSocket connection
-  return res.status(200).json({ token: key });
+// Retired 22 Dec 2026: this old endpoint was unused and let anyone on the internet use the site's
+// Gemini key (gemini-live-token even returned the key itself). Kept as a stub so old links get a clear answer.
+export default function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(410).json({ error: "This endpoint has been retired." });
 }
