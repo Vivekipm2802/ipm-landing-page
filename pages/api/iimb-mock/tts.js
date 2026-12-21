@@ -4,6 +4,7 @@
 // The client falls back to the browser's own voice if this fails or is slow.
 import { catDb } from "../../../lib/catServer";
 import { opsAlert } from "../../../lib/opsAlert";
+import { geminiReason } from "../../../lib/iimbMockServer";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const MODEL = process.env.IIMB_TTS_MODEL || "gemini-3.8-flash-lite-tts";
@@ -50,12 +51,39 @@ async function synth(text, speaker, withStyle) {
   }
 }
 
+// Backup voice: ElevenLabs (calm Indian English professors). Used only when Gemini's voice fails and ELEVENLABS_API_KEY is set.
+const EL_VOICE = {
+  ds: process.env.IIMB_EL_VOICE_DS || "gWtQcILcL6LhSLaUvZWx",   // Karan: calm, authoritative Indian English male
+  eco: process.env.IIMB_EL_VOICE_ECO || "nNRgGlLjuPRE3GCx084M", // Anjali: calm, articulate Indian English female
+};
+async function elevenSynth(text, speaker) {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) throw new Error("no ELEVENLABS_API_KEY");
+  const voice = EL_VOICE[speaker] || EL_VOICE.ds;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 7000);
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "xi-api-key": key, Accept: "audio/mpeg" },
+      body: JSON.stringify({ text, model_id: process.env.IIMB_EL_MODEL || "eleven_flash_v2_5", voice_settings: { stability: 0.55, similarity_boost: 0.8 } }),
+      signal: ctrl.signal,
+    });
+    if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${(await r.text().catch(() => "")).slice(0, 160)}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length < 1000) throw new Error("ElevenLabs returned no audio");
+    return buf;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Only POST allowed" });
   const { uid, speaker } = req.body || {};
   const text = String(req.body?.text || "").replace(/\s+/g, " ").trim().slice(0, 600);
   if (!UUID.test(String(uid || "")) || !text || !VOICE[speaker]) return res.status(400).json({ error: "Bad request" });
-  if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: "Not configured" });
+  if (!process.env.GEMINI_API_KEY && !process.env.ELEVENLABS_API_KEY) return res.status(500).json({ error: "Not configured" });
 
   try {
     const { data } = await catDb().from("iimb_mock_sessions").select("status, created_at").eq("uid", uid).single();
@@ -63,18 +91,27 @@ export default async function handler(req, res) {
   } catch { return res.status(403).json({ error: "Session not active" }); }
 
   const t0 = Date.now();
-  let audio = null;
+  let audio = null, mime = "audio/wav", why = null;
   try { audio = await synth(text, speaker, true); }
   catch (e) {
     console.error("iimb-mock tts (styled) failed:", e?.name === "AbortError" ? "timeout" : e?.message);
-    try { audio = await synth(text, speaker, false); } catch (e2) { console.error("iimb-mock tts failed:", e2?.name === "AbortError" ? "timeout" : e2?.message); }
+    why = geminiReason(e?.name === "AbortError" ? "timeout" : e?.message);
+    // a billing or quota error will not fix itself on a retry, so go straight to the backup voice
+    if (why.kind !== "credits" && why.kind !== "limit") {
+      try { audio = await synth(text, speaker, false); } catch (e2) { console.error("iimb-mock tts failed:", e2?.name === "AbortError" ? "timeout" : e2?.message); }
+    }
+  }
+  if (!audio && process.env.ELEVENLABS_API_KEY) {
+    try {
+      audio = await elevenSynth(text, speaker); mime = "audio/mpeg";
+      await opsAlert("iimb-voice-elevenlabs", `IIMB mock: Gemini's voice is not working (${why ? why.text : "unknown error"}), so the professors now speak with the ElevenLabs backup voice. Students are not affected; this uses ElevenLabs credits.`, { throttleMin: 360 });
+    } catch (e3) { console.error("iimb-mock tts elevenlabs failed:", e3?.name === "AbortError" ? "timeout" : e3?.message); }
   }
   if (!audio) {
-    // Once a day at most: the free Gemini voice quota is used up, students now hear the browser voice
-    await opsAlert("iimb-voice-unavailable", "IIMB mock: the natural professor voice is unavailable right now (usually the free daily Gemini voice limit). Students still get their interview, but hear the browser's robotic voice until the limit resets at about 1:30 PM IST. Turning on Gemini billing fixes this.", { throttleMin: 720 });
+    await opsAlert("iimb-voice-unavailable", `IIMB mock: the natural professor voice is unavailable (${why ? why.text : "Gemini voice error"}${process.env.ELEVENLABS_API_KEY ? "; the ElevenLabs backup also failed" : "; no ElevenLabs backup key is set"}). Students still get their interview, but hear the browser's robotic voice.`, { throttleMin: 360 });
     return res.status(502).json({ error: "TTS unavailable" });
   }
-  res.setHeader("Content-Type", "audio/wav");
+  res.setHeader("Content-Type", mime);
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-TTS-Ms", String(Date.now() - t0));
   return res.status(200).send(audio);

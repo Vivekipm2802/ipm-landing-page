@@ -68,19 +68,20 @@ export default async function handler(req, res) {
   }
 
   const step = planFor(s.major)[asked];
-  let text = "", model = "";
+  let text = "", model = "", why = "";
   try {
     const out = await ask({ tier: "question", prompt: turnPrompt({ ...s, turns }, asked), search: !!step.search, temperature: 0.85 });
     text = cleanLine(out.text); model = out.model;
   } catch (e) {
     console.error("iimb-mock next: all models failed", step.phase, e?.message);
+    why = e?.geminiWhy || "";
     if (step.search) {
       try { const out = await ask({ tier: "question", prompt: turnPrompt({ ...s, turns }, asked) }); text = cleanLine(out.text); model = out.model; } catch {}
     }
   }
   if (!text || text.length < 8) {
     text = FALLBACK[step.phase];
-    await opsAlert("iimb-question-fallback", `IIMB mock: the AI did not answer in time, so ${s.name || "a student"} got a standard backup question (${step.phase}). The interview continues normally. If this repeats, the Gemini limit is probably used up.`, { throttleMin: 30 });
+    await opsAlert("iimb-question-fallback", `IIMB mock: neither Gemini nor the Claude backup answered in time, so ${s.name || "a student"} got a standard backup question (${step.phase}). The interview continues normally.${why ? ` Reason: ${why}.` : ""}`, { throttleMin: 30 });
   }
 
   turns.push({ role: "panel", speaker: step.lead, phase: step.phase, text, model: model || "fallback", at: new Date().toISOString() });
