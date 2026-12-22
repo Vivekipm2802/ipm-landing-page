@@ -15,7 +15,7 @@ const small = (o) => {
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Only POST allowed" });
   const b = req.body || {};
-  const tool = ["call", "percentile", "analysis"].includes(b.tool) ? b.tool : null;
+  const tool = ["call", "percentile", "analysis", "marks"].includes(b.tool) ? b.tool : null;
   const name = cleanText(b.name, 80);
   const phone = normPhone(b.phone);
   const email = cleanText(b.email, 120).toLowerCase();
@@ -25,7 +25,9 @@ export default async function handler(req, res) {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ error: "Please check your email address." });
   const o = small(b.outputs) || {}, inp = small(b.inputs) || {};
   const sec = (k) => (inp[k] ? `${k} ${inp[k].att ?? "?"} att / ${inp[k].ok ?? "?"} right${inp[k].lvl ? ` (${inp[k].lvl})` : ""}` : "");
-  const notify = tool === "analysis"
+  const notify = tool === "marks"
+    ? notifyLead("CAT Marks vs Percentile page", { name, phone, email, Category: cleanText(b.category, 10), Marks: inp.marks != null ? String(inp.marks) : "", "Estimated percentile (General)": o.percentile != null ? String(o.percentile) : "", "OK to share with colleges": b.partner_consent === true ? "Yes" : "No" }, `https://register.ipmcareer.com/cat-percentile/${Number(inp.marks) || ""}-marks`)
+    : tool === "analysis"
     ? notifyLead("CAT 2026 Exam Analysis", { name, phone, email, Category: cleanText(b.category, 10), Slot: inp.slot ? `Slot ${inp.slot}` : "", Attempts: ["VARC", "DILR", "QA"].map(sec).filter(Boolean).join(", "), "Expected score": o.low != null ? `${o.low} to ${o.high}` : "", "Expected percentile": o.pctLow != null ? `${o.pctLow} to ${o.pctHigh}` : "" }, "https://register.ipmcareer.com/cat-2026-analysis")
     : tool === "percentile"
     ? notifyLead("CAT Percentile Predictor", { name, phone, email, Category: cleanText(b.category, 10), Marks: inp.VARC != null ? `VARC ${inp.VARC}, DILR ${inp.DILR}, QA ${inp.QA} (total ${o.total})` : "", "Predicted percentile": o.overall != null ? `${o.overall} (VARC ${o.VARC}, DILR ${o.DILR}, QA ${o.QA})` : "", "OK to share with colleges": b.partner_consent === true ? "Yes" : "No" }, "https://register.ipmcareer.com/cat-percentile-predictor")

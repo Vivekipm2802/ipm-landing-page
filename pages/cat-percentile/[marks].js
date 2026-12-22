@@ -5,6 +5,7 @@ import AppShell from "../../components/AppShell";
 import ScoreCheckLink from "../../components/ScoreCheckLink";
 import { CatAlertsInline } from "../../components/CatAlerts";
 import OpenMbaForms from "../../components/OpenMbaForms";
+import MarksUnlock from "../../components/MarksUnlock";
 import s from "../CatPlanner.module.css";
 import { MARKS, MARK_MIN, MARK_MAX, marksPath, parseMarksSlug, marksInfo, fmtPct, fmtN } from "../../lib/catMarks";
 
@@ -77,6 +78,7 @@ export default function MarksPage({ info }) {
         </section>
 
         <div className={s.narrow}>
+          {main != null && <MarksUnlock m={m} pct={main} />}
           <div className={`${s.card} ${s.cardGold}`}>
             <div className={s.cta}>
               <div><div className={s.tlTitle}>Have your section-wise marks?</div><div className={s.note}>Get overall and sectional percentiles, then check which IIMs may call you.</div></div>
