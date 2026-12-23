@@ -15,6 +15,7 @@ import { IIMS, CATEGORIES, STATUS, evaluate } from "../lib/iimCallData";
 
 const SITE = "https://register.ipmcareer.com";
 const PAGE_URL = `${SITE}/iim-call-predictor`;
+const IIMS_FIRST = 6;
 const TONE = { good: s.toneGood, warn: s.toneWarn, bad: s.toneBad, info: s.toneInfo };
 const num = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? null : Number(v));
 const byId = (id) => IIMS.find((i) => i.id === id);
@@ -43,6 +44,7 @@ export default function IimCallPredictor() {
   const [f, setF] = useState({ o: "", v: "", d: "", q: "", category: "GEN", gender: "male", x: "", xii: "", ug: "", degree: "", workex: "", name: "", phone: "", email: "" });
   const [shown, setShown] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [allIims, setAllIims] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [popup, setPopup] = useState(false);
@@ -99,6 +101,7 @@ export default function IimCallPredictor() {
     setBusy(true);
     const snap = { ...f, noCat };
     setShown(snap);
+    setAllIims(false);
     sendLeadToCrm({ name: f.name.trim(), phone: f.phone, email: f.email.trim() }, "register-iim-call-predictor");
     const p = { category: f.category, gender: f.gender, o: noCat ? null : num(f.o), v: noCat ? null : num(f.v), d: noCat ? null : num(f.d), q: noCat ? null : num(f.q), x: num(f.x), xii: num(f.xii), ug: num(f.ug), workex: num(f.workex) || 0 };
     const out = IIMS.map((i) => evaluate(i, p));
@@ -112,6 +115,19 @@ export default function IimCallPredictor() {
     } catch {}
     setTimeout(() => resRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
+
+  // Colleges to apply to now: above the IIM list under 70 percentile, right after the first IIMs otherwise
+  const shownPct = shown && !shown.noCat ? num(shown.o) : null;
+  const lowPct = shownPct != null && shownPct < 70;
+  const colleges = shown && (
+    <div style={{ margin: "18px 0" }}>
+      {shownPct != null && <PlanBPanel percentile={shownPct} lead={shown} src="call-predictor" />}
+      <div style={{ marginTop: lowPct ? 14 : 0 }}>
+        <OpenMbaForms percentile={shownPct} src="call-predictor" limit={4} title={shown.noCat ? "MBA forms open now" : "Apply now: keep a backup ready"} sub={shown.noCat ? "" : "IIM shortlists take weeks. These colleges are taking applications today."} />
+      </div>
+      {shownPct != null && <p style={{ margin: "12px 0 0" }}><Link className={s.link} href={`/mba-college-predictor?p=${shownPct}&cat=${shown.category}&src=call-predictor`}>See every college for {shownPct} percentile →</Link></p>}
+    </div>
+  );
 
   const ld = [
     { "@context": "https://schema.org", "@type": "WebApplication", name: "IIM Call Predictor 2026", url: PAGE_URL, applicationCategory: "EducationalApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" }, provider: { "@type": "Organization", name: "IPM Careers", url: "https://ipmcareer.com" } },
@@ -187,6 +203,8 @@ export default function IimCallPredictor() {
                 <p className={s.note} style={{ marginTop: 12 }}>Clearing a minimum makes you eligible, not shortlisted. Most IIMs then rank eligible candidates on a composite of CAT, academics, work-ex and diversity.</p>
               </div>
 
+              {lowPct && colleges}
+
               {!shown.noCat && (
                 <div className={s.filterRow}>
                   {[["all", `All ${results.length}`], ["clears", `Clears minimum (${clears.length})`], ["below", `Below (${results.length - clears.length})`]].map(([k, l]) => (
@@ -196,13 +214,14 @@ export default function IimCallPredictor() {
               )}
 
               <div className={s.iimList}>
-                {list.map((r) => <IimCard key={r.iim.id} r={r} p={profile} />)}
+                {(allIims ? list : list.slice(0, IIMS_FIRST)).map((r) => <IimCard key={r.iim.id} r={r} p={profile} />)}
               </div>
 
-              {!shown.noCat && <PlanBPanel percentile={num(shown.o)} lead={shown} src="call-predictor" />}
-              <div style={{ marginTop: 18 }}>
-                <OpenMbaForms percentile={shown.noCat ? null : num(shown.o)} src="call-predictor" title="Non-IIM MBA forms open now" />
-              </div>
+              {!allIims && list.length > IIMS_FIRST && (
+                <button type="button" className={`${s.btnGhost} ${s.btnFull}`} style={{ marginTop: 12, cursor: "pointer" }} onClick={() => setAllIims(true)}>Show all {list.length} IIMs</button>
+              )}
+
+              {!lowPct && colleges}
 
               <div className={t.next}>
                 <a className={t.cta} href={`https://wa.me/?text=${encodeURIComponent(wa)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
