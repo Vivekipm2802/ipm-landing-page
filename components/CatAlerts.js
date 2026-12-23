@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { sendLeadToCrm } from "../lib/crm";
 import { alertPhase } from "../lib/catAlerts";
 import s from "./CatAlerts.module.css";
+import { CatResultCard } from "./CatResultBanner";
 
 const KEY = "cat-alerts-v1";
 const NUDGE_KEY = "cat-alerts-nudge";
@@ -186,7 +187,12 @@ export default function CatAlertsBell() {
 }
 
 // Inline card for city / centre / hub pages
-export function CatAlertsInline({ city, title, text, exam }) {
+// CAT 2026 result is out, so the CAT sign-up card now points to the result page. XAT keeps its alerts.
+export function CatAlertsInline(props) {
+  return String(props.exam || "").startsWith("XAT") ? <AlertsInline {...props} /> : <CatResultCard src="inline" />;
+}
+
+function AlertsInline({ city, title, text, exam }) {
   const on = useAlertsState();
   const [done, setDone] = useState(null);
   const [phase, setPhase] = useState(null);

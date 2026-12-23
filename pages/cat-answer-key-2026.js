@@ -3,11 +3,11 @@ import CatSheetLanding from "../components/CatSheetLanding";
 import s from "./CatPlanner.module.css";
 
 const FAQS = [
-  { q: "Is the CAT 2026 answer key out?", a: "Yes. The CAT 2026 provisional answer key was released with the response sheet on 3 December 2026 on iimcat.ac.in. Objections can be raised from 8 to 10 December 2026. Last year the key came out on 4 December 2025." },
+  { q: "Is the CAT 2026 answer key out?", a: "Yes. The CAT 2026 provisional answer key was released with the response sheet on 3 December 2026 on iimcat.ac.in. The objection window ran from 8 to 10 December 2026, and the result came out on 23 December 2026." },
   { q: "How do I check my score with the CAT answer key?", a: "Paste your CAT 2026 response sheet link into the IPM Careers score calculator. It matches every answer against the answer key and gives your VARC, DILR, QA and total out of 204, with correct, wrong and unattempted counts." },
-  { q: "What happens if the answer key changes after objections?", a: "Your saved report link on IPM Careers re-scores itself with the final official key once it is released, so you do not need to check again." },
-  { q: "How do I raise an objection to the CAT answer key?", a: "Objections are raised on the CAT website during the window announced with the provisional key. For CAT 2025 the window ran from 8 to 10 December 2025 and the fee was ₹1,500 per question, refunded only if the objection was accepted. Check the CAT 2026 notice for this year's dates and fee." },
-  { q: "Does the answer key give my percentile?", a: "No. The answer key only tells you which answers are correct, so you can work out your raw score. Percentiles come with the result, after the IIMs normalise scores across slots. For an estimate, use the CAT percentile predictor." },
+  { q: "What happens if the answer key changes after objections?", a: "Your saved report link on IPM Careers re-scores itself with the final official key once it is loaded, so you do not need to check again." },
+  { q: "How do I raise an objection to the CAT answer key?", a: "The CAT 2026 objection window ran from 8 to 10 December 2026 and is now closed. The result came out on 23 December 2026." },
+  { q: "Does the answer key give my percentile?", a: "No. The answer key only tells you which answers are correct, so you can work out your raw score. Your percentile is on your CAT 2026 scorecard at iimcat.ac.in, worked out after the IIMs normalise scores across slots." },
   { q: "Is there negative marking for TITA questions?", a: "No. A wrong TITA (type in the answer) question gets 0. Only a wrong MCQ costs 1 mark." },
 ];
 
@@ -17,10 +17,10 @@ export default function CatAnswerKey2026() {
       path="/cat-answer-key-2026"
       pageTitle="CAT Answer Key 2026"
       seoTitle="CAT Answer Key 2026 OUT: Check Your Score Slot-wise in 1 Minute"
-      seoDesc="CAT 2026 provisional answer key is out (3 Dec). Paste your response sheet link to check VARC, DILR, QA and total out of 204, plus slot-wise averages from 350+ sheets. Objections 8 to 10 Dec."
+      seoDesc="CAT 2026 provisional answer key is out (3 Dec). Paste your response sheet link to check VARC, DILR, QA and total out of 204, plus slot-wise averages from 350+ sheets. Result is out too."
       h1="CAT Answer Key 2026"
       sub="The provisional key is out. Check your score against it in one minute, and see how your slot scored."
-      statusLine="OUT NOW: released 3 December 2026 with the response sheet. Objections: 8 to 10 Dec."
+      statusLine="CAT 2026 result is out (23 December). Answer key released 3 December."
       alertTitle="Get an email when the final key and result are out"
       alertText="The provisional key is out now. We email you when the final answer key and the CAT 2026 result are released."
       keywords="CAT answer key 2026, CAT 2026 answer key, CAT answer key release date, CAT provisional answer key, CAT answer key objection, CAT 2026 answer key slot 1, CAT 2026 answer key slot 2, CAT 2026 answer key slot 3, CAT score calculator"
@@ -48,7 +48,7 @@ export default function CatAnswerKey2026() {
             <tr><td>Exam</td><td>29 Nov 2026</td><td>30 Nov 2025</td></tr>
             <tr><td>Provisional answer key + response sheet</td><td>3 Dec 2026</td><td>4 Dec 2025</td></tr>
             <tr><td>Objection window</td><td>8 to 10 Dec 2026</td><td>8 to 10 Dec 2025 (₹1,500 per question)</td></tr>
-            <tr><td>Final answer key and result</td><td>Awaited</td><td>December 2025</td></tr>
+            <tr><td>Result</td><td>23 Dec 2026</td><td>24 Dec 2025</td></tr>
           </tbody>
         </table>
       </div>
@@ -57,7 +57,7 @@ export default function CatAnswerKey2026() {
       <p>The IIMs first publish a provisional answer key, slot by slot, together with each candidate's response sheet. Candidates can challenge any answer during the objection window. After reviewing the objections, the IIMs fix the final key, which is used for the result. Questions can be dropped or have their answers changed at this stage.</p>
 
       <h2>Check your score against the key</h2>
-      <p>You do not need to tally answers by hand. Paste your response sheet link in the box above and the <Link href="/cat-score-calculator">CAT score calculator</Link> applies the key: +3 for each correct answer, -1 for each wrong MCQ and 0 for a wrong TITA or an unattempted question. Your report link updates on its own when the final key is out.</p>
+      <p>You do not need to tally answers by hand. Paste your response sheet link in the box above and the <Link href="/cat-score-calculator">CAT score calculator</Link> applies the key: +3 for each correct answer, -1 for each wrong MCQ and 0 for a wrong TITA or an unattempted question. Your report link updates on its own if the key changes.</p>
 
       <h2>After the answer key</h2>
       <p>Estimate your percentile with the <Link href="/cat-percentile-predictor">CAT percentile predictor</Link>, check which IIMs your profile clears with the <Link href="/iim-call-predictor">IIM call predictor</Link>, and do not miss <Link href="/mba-application-forms">MBA forms that close in December</Link>.</p>

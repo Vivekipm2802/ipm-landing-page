@@ -3,8 +3,8 @@ import CatSheetLanding from "../components/CatSheetLanding";
 import s from "./CatPlanner.module.css";
 
 const FAQS = [
-  { q: "Is the CAT 2026 response sheet out?", a: "Yes. The CAT 2026 response sheet and provisional answer key were released on 3 December 2026 on iimcat.ac.in. Objections can be raised from 8 to 10 December 2026. Last year they came out on 4 December 2025." },
-  { q: "How do I download the CAT 2026 response sheet?", a: "Log in at iimcat.ac.in with your CAT user ID and password once the response sheet is released and open the response sheet. It opens from the TCS iON server, so the address starts with https://cdn.digialm.com/ and ends with .html. Save the page, or copy that link." },
+  { q: "Is the CAT 2026 response sheet out?", a: "Yes. The CAT 2026 response sheet and provisional answer key were released on 3 December 2026 on iimcat.ac.in. The objection window ran from 8 to 10 December 2026, and the result came out on 23 December 2026." },
+  { q: "How do I download the CAT 2026 response sheet?", a: "Log in at iimcat.ac.in with your CAT user ID and password and open the response sheet. It opens from the TCS iON server, so the address starts with https://cdn.digialm.com/ and ends with .html. Save the page, or copy that link." },
   { q: "How do I calculate my CAT score from the response sheet?", a: "Paste your response sheet link into the IPM Careers CAT score calculator. It reads every answer and applies the CAT marking scheme: +3 for a correct answer, -1 for a wrong MCQ and 0 for a wrong TITA or an unattempted question. You get VARC, DILR, QA and a total out of 204 in under a minute." },
   { q: "My response sheet opens inside the portal. How do I get the link?", a: "Press Ctrl + U to view the page source, search for digialm and copy the link that ends with .html. On a phone, use the browser's share or copy-link option on the response sheet page. If that fails, save the page and upload the file in the score calculator." },
   { q: "Is the score from the response sheet my final CAT score?", a: "No. It is your raw score. The IIMs normalise scores across the three slots and then work out percentiles, so the official scaled score and percentile can differ from the raw total." },
@@ -20,7 +20,7 @@ export default function CatResponseSheet2026() {
       seoDesc="CAT 2026 response sheet is out (3 Dec). How to download it from iimcat.ac.in, and paste the link to get VARC, DILR, QA and total out of 204, plus slot-wise averages from 350+ sheets."
       h1="CAT Response Sheet 2026"
       sub="It is out. Download it from iimcat.ac.in and turn it into your exact score in one minute."
-      statusLine="OUT NOW: released 3 December 2026 on iimcat.ac.in. Objections: 8 to 10 Dec."
+      statusLine="CAT 2026 result is out (23 December). Response sheet released 3 December."
       alertTitle="Get an email when the final key and result are out"
       alertText="The response sheet is out now. We email you when the final answer key and the CAT 2026 result are released."
       keywords="CAT response sheet 2026, CAT 2026 response sheet, CAT response sheet release date, CAT response sheet download, how to download CAT response sheet, CAT response sheet link, CAT score from response sheet, CAT 2026 score calculator"
@@ -48,6 +48,7 @@ export default function CatResponseSheet2026() {
             <tr><td>Exam</td><td>29 Nov 2026</td><td>30 Nov 2025</td></tr>
             <tr><td>Response sheet + provisional answer key</td><td>3 Dec 2026</td><td>4 Dec 2025</td></tr>
             <tr><td>Objection window</td><td>8 to 10 Dec 2026</td><td>8 to 10 Dec 2025 (₹1,500 per question)</td></tr>
+            <tr><td>Result</td><td>23 Dec 2026</td><td>24 Dec 2025</td></tr>
           </tbody>
         </table>
       </div>

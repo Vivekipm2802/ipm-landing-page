@@ -38,19 +38,19 @@ const FAQS = [
   },
   {
     q: "Where do I find my CAT 2026 response sheet link?",
-    a: "Log in at iimcat.ac.in when the response sheet is released and open the response sheet. The page opens from the TCS iON server, so the link starts with https://cdn.digialm.com/ and ends with .html. Copy that link and paste it here. If the page opens inside the CAT portal and you cannot see the link, save the page (Ctrl+S) and upload the file instead.",
+    a: "Log in at iimcat.ac.in and open the response sheet. The page opens from the TCS iON server, so the link starts with https://cdn.digialm.com/ and ends with .html. Copy that link and paste it here. If the page opens inside the CAT portal and you cannot see the link, save the page (Ctrl+S) and upload the file instead.",
   },
   {
-    q: "What if the answer key is not out yet?",
-    a: "The calculator still reads your responses and saves them. Questions without a key are shown as 'waiting for key'. When the official answer key is released, your saved report link updates automatically with the final score.",
+    q: "Is my score based on the answer key?",
+    a: "Yes. Your responses are matched with the answer key loaded in the calculator. If a question has no key loaded, it is shown as 'waiting for key' and your saved report link updates once it is added.",
   },
   {
     q: "Is my calculated score the same as my CAT percentile?",
     a: "No. This tool gives your raw score. The IIMs normalise scores across the three slots and then compute percentiles, so your official scaled score and percentile can differ from the raw total.",
   },
   {
-    q: "When will the CAT 2026 response sheet be released?",
-    a: "The IIMs have not announced the date yet. For CAT 2025, held on 30 November 2025, the response sheet and provisional answer key were released on 4 December 2025, so expect the CAT 2026 response sheet in the first week of December 2026.",
+    q: "When was the CAT 2026 response sheet released?",
+    a: "It is already out. The CAT 2026 response sheet and provisional answer key were released on 3 December 2026 on iimcat.ac.in, and the result came out on 23 December 2026.",
   },
   {
     q: "How do I download the CAT response sheet on my phone?",
@@ -66,11 +66,11 @@ const FAQS = [
   },
   {
     q: "How much does it cost to challenge the CAT answer key?",
-    a: "In CAT 2025 the objection fee was Rs 1,500 per question, refunded only if the objection was accepted, and the window ran from 8 to 10 December 2025. The CAT 2026 fee and dates will be announced with the provisional answer key.",
+    a: "In CAT 2025 the objection fee was Rs 1,500 per question, refunded only if the objection was accepted. The CAT 2026 objection window ran from 8 to 10 December 2026 and is now closed.",
   },
   {
     q: "Does this calculator predict my CAT percentile?",
-    a: "Not yet. It gives your exact raw score, section-wise marks and your rank among students who used the tool. Use the CAT score vs percentile table on this page for a rough idea; official percentiles come only with the result.",
+    a: "It gives your raw score, section-wise marks and your rank among students who used the tool. Your official percentile is on your CAT 2026 scorecard at iimcat.ac.in, since the result came out on 23 December 2026.",
   },
   {
     q: "Is the CAT score calculator free and safe?",
@@ -401,7 +401,7 @@ export default function CatScoreCalculator() {
               )}
 
               <p className={c.fine}>Free. Your phone and email are never shown publicly.</p>
-              <a href="/cat-2026-analysis" className={c.notifyLink} style={{ marginTop: 4, color: "#cfc9bf", fontWeight: 500 }}>Just wrote CAT? See your expected percentile from attempts →</a>
+              <a href="/cat-2026-result" className={c.notifyLink} style={{ marginTop: 4, color: "#cfc9bf", fontWeight: 500 }}>Got your scorecard? See what your percentile clears →</a>
               <a href="/xat-score-calculator" className={c.notifyLink} style={{ marginTop: 4, color: "#cfc9bf", fontWeight: 500 }}>Writing XAT on 3 Jan? XAT 2027 score calculator (new 12-skip rule) →</a>
               {notifyOpen && (
                 <div style={{ marginTop: 16 }}>
@@ -546,32 +546,30 @@ export default function CatScoreCalculator() {
 
           <h2>CAT response sheet 2026: release date and answer key</h2>
           <p>
-            The IIMs have not announced the CAT 2026 response sheet date yet. Going by last year, expect it in the <strong>first week of December
-            2026</strong>, a few days after the exam on 29 November. The provisional answer key is released with it, followed by a short window to
-            challenge answers.
+            The CAT 2026 response sheet and provisional answer key came out on <strong>3 December 2026</strong>, the objection window ran from
+            8 to 10 December, and the <strong>result came out on 23 December 2026</strong>.
           </p>
           <div className={ui.tableWrap}>
             <table className={ui.table}>
               <thead>
-                <tr><th>Step</th><th>CAT 2025 (actual)</th><th>CAT 2026 (expected)</th></tr>
+                <tr><th>Step</th><th>CAT 2025 (actual)</th><th>CAT 2026</th></tr>
               </thead>
               <tbody>
                 <tr><td>Exam</td><td>30 November 2025</td><td>29 November 2026</td></tr>
-                <tr><td>Response sheet + provisional answer key</td><td>4 December 2025</td><td>First week of December 2026</td></tr>
-                <tr><td>Answer key objection window</td><td>8 to 10 December 2025</td><td>A few days after the key</td></tr>
-                <tr><td>Objection fee</td><td>Rs 1,500 per question (refunded if accepted)</td><td>To be announced</td></tr>
-                <tr><td>Final answer key and result</td><td>With the result</td><td>Late December 2026 or early January 2027</td></tr>
+                <tr><td>Response sheet + provisional answer key</td><td>4 December 2025</td><td>3 December 2026</td></tr>
+                <tr><td>Answer key objection window</td><td>8 to 10 December 2025</td><td>8 to 10 December 2026</td></tr>
+                <tr><td>Result</td><td>24 December 2025</td><td>23 December 2026</td></tr>
               </tbody>
             </table>
           </div>
           <p>
-            Checked your score before the CAT 2026 answer key is out? Your report link updates automatically once the official key is loaded,
-            so you never need to re-enter anything.
+            Have your scorecard? <a href="/cat-2026-result">Enter your official percentile</a> to see which IIM minimums you clear and which MBA
+            forms are still open.
           </p>
 
           <h2>CAT score vs percentile 2026 (based on CAT 2025)</h2>
           <p>
-            CAT percentile depends on how everyone else did, so no tool can give the official figure before the result. The table below shows
+            CAT percentile depends on how everyone else did, so only your official scorecard has the final figure. The table below shows
             roughly how many <strong>raw marks out of 204</strong> were needed for each percentile in CAT 2025. These are approximate ranges from
             published post-result analyses by coaching institutes, not official IIM data, and they vary by slot.
           </p>
@@ -605,7 +603,7 @@ export default function CatScoreCalculator() {
 
           <h2>After the CAT 2026 response sheet: result and scorecard</h2>
           <p>
-            The CAT 2026 result and scorecard will be published on iimcat.ac.in, expected in late December 2026 or early January 2027. Your
+            The CAT 2026 result is out on iimcat.ac.in. <a href="/cat-2026-result">See what your percentile gets you</a>. Your
             scorecard shows scaled scores and percentiles for each section and overall, which institutes then use for shortlisting along with
             their own sectional cut-offs.
           </p>
