@@ -142,7 +142,7 @@ export default function Cat2026Result() {
                 {shown.r.sectionMiss.length > 0 && <p className={s.cardSub}>Overall is enough, but a section is short: {shown.r.sectionMiss.join("; ")}.</p>}
                 {shown.r.near.length > 0 && <p className={s.cardSub}>Just above you: {shown.r.near.join(", ")}.</p>}
                 <p className={s.note}>A minimum makes you eligible to be considered; it is not a call. Some IIMs have not published their 2027-29 policy, so their latest published one is used.</p>
-                <div style={{ marginTop: 12 }}><Link href={callHref} className={s.btn}>Add my academics and check calls →</Link></div>
+                <div style={{ marginTop: 12 }}><Link href={callHref} className={s.btn}>Add my academics and check calls →</Link> <Link href={`/mba-college-predictor?p=${shown.p.o}&cat=${shown.category}&src=cat-result`} className={s.btnGhost}>Full college list</Link></div>
               </div>
 
               {shown.p.o < 70
@@ -179,7 +179,7 @@ export default function Cat2026Result() {
           </ol>
 
           <h2>Colleges by CAT percentile</h2>
-          <p><Link href="/mba-colleges-for-50-percentile-in-cat">50 percentile</Link> · <Link href="/mba-colleges-for-60-percentile-in-cat">60 percentile</Link> · <Link href="/mba-colleges-for-70-percentile-in-cat">70 percentile</Link> · <Link href="/mba-colleges-by-cat-percentile">any percentile</Link></p>
+          <p><Link href="/mba-colleges-for-50-percentile-in-cat">50 percentile</Link> · <Link href="/mba-colleges-for-60-percentile-in-cat">60 percentile</Link> · <Link href="/mba-colleges-for-70-percentile-in-cat">70 percentile</Link> · <Link href="/mba-colleges-by-cat-percentile">any percentile</Link> · <Link href="/mba-college-predictor">MBA college predictor</Link></p>
 
           <h2>Frequently asked questions</h2>
           {FAQS.map((x) => <details key={x.q} className={s.faq}><summary>{x.q}</summary><p>{x.a}</p></details>)}

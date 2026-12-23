@@ -50,6 +50,7 @@ export async function getServerSideProps({ res }) {
     urlNode({ loc: `${SITE}/response`,             lastmod: today, changefreq: 'weekly', priority: '0.8' }),
     urlNode({ loc: `${SITE}/cat-score-calculator`, lastmod: today, changefreq: 'daily', priority: '0.9' }),
     urlNode({ loc: `${SITE}/cat-2026-result`, lastmod: today, changefreq: 'daily', priority: '1.0' }),
+    urlNode({ loc: `${SITE}/mba-college-predictor`, lastmod: today, changefreq: 'daily', priority: '0.9' }),
     urlNode({ loc: `${SITE}/cat-2026-analysis`, lastmod: today, changefreq: 'hourly', priority: '0.9' }),
     urlNode({ loc: `${SITE}/xat-score-calculator`, lastmod: today, changefreq: 'daily', priority: '0.9' }),
     urlNode({ loc: `${SITE}/iimb-ug-mock-interview`, lastmod: today, changefreq: 'weekly', priority: '0.9' }),
