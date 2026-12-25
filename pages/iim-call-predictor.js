@@ -123,7 +123,7 @@ export default function IimCallPredictor() {
     <div style={{ margin: "18px 0" }}>
       {shownPct != null && <PlanBPanel percentile={shownPct} lead={shown} src="call-predictor" />}
       <div style={{ marginTop: lowPct ? 14 : 0 }}>
-        <OpenMbaForms percentile={shownPct} src="call-predictor" limit={4} title={shown.noCat ? "MBA forms open now" : "Apply now: keep a backup ready"} sub={shown.noCat ? "" : "IIM shortlists take weeks. These colleges are taking applications today."} />
+        <OpenMbaForms percentile={shownPct} src="call-predictor" limit={5} title={shown.noCat ? "MBA forms open now" : "Apply now: keep a backup ready"} sub={shown.noCat ? "" : "IIM shortlists take weeks. These colleges are taking applications today."} />
       </div>
       {shownPct != null && <p style={{ margin: "12px 0 0" }}><Link className={s.link} href={`/mba-college-predictor?p=${shownPct}&cat=${shown.category}&src=call-predictor`}>See every college for {shownPct} percentile →</Link></p>}
     </div>

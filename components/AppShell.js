@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic';
 const CatAlertsBell = dynamic(() => import('./CatAlerts'), { ssr: false });
 // First Bridge Business School offer card, shown under every CAT / XAT / MBA page
 import FbbsCard from './FbbsCard';
+import ScalerCard from './ScalerCard';
 import CatResultBanner from './CatResultBanner';
 
 // Score-calculator pages use the ipmcareer.com theme (near-black, gold, Fraunces)
@@ -348,6 +349,7 @@ const AppShell = ({ activePage, children, pageTitle, breadcrumb, showBack, minim
           {isCatPage && !router.pathname.startsWith('/cat-report') && !router.pathname.startsWith('/xat-report') && router.pathname !== '/mba-application-forms' && !router.pathname.startsWith('/mba-colleges-') && (
             <div style={{ maxWidth: 760, margin: '28px auto 40px', padding: '0 16px' }}>
               <FbbsCard src={`site${router.pathname.replace(/[^a-z0-9]+/gi, '-')}`.slice(0, 60)} />
+              <ScalerCard src={`site${router.pathname.replace(/[^a-z0-9]+/gi, '-')}`.slice(0, 60)} style={{ marginTop: 14 }} />
             </div>
           )}
         </main>

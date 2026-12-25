@@ -20,7 +20,7 @@ export default function OpenMbaForms({ percentile = null, src = "cat-tool", titl
   }, []);
   if (!items.length) return null;
   const p = typeof percentile === "number" && !Number.isNaN(percentile) ? percentile : null;
-  const score = (f) => (p != null && f.catMin != null && p >= f.catMin ? 2 : 0) + (/off/.test(partnerCoupon(f.ref)?.text || "") ? 1 : 0);
+  const score = (f) => (p != null && f.catMin != null && p >= f.catMin ? 2 : 0) + (f.ref === "scaler" || /off/.test(partnerCoupon(f.ref)?.text || "") ? 1 : 0);
   const ranked = limit ? [...items].sort((a, b) => score(b) - score(a)) : items;
   const view = limit && !all ? ranked.slice(0, limit) : ranked;
 

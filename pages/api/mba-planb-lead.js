@@ -22,6 +22,7 @@ function shortlistEmail(name, p, to) {
 ${near.length ? `<h3 style="font-size:15px;margin:16px 0 6px">Just above you</h3><ul style="padding-left:18px;margin:0">${near.map(row).join("")}</ul>` : ""}
 <h3 style="font-size:15px;margin:16px 0 6px">No fixed CAT cut-off: apply on your full profile</h3>
 <p style="margin:0 0 8px"><b>First Bridge Business School, Gurugram (PGDM)</b>: CAT, XAT or GMAT welcome but not mandatory. Application fee ₹1,000 instead of ₹1,500 with code <b>${esc(fb.coupon)}</b>.<br><a href="${goHref("fbbs", "planb-email", true)}">Apply to First Bridge</a></p>
+<p style="margin:0 0 8px"><b>Scaler School of Business, Bengaluru (PGP in Management &amp; Tech)</b>: 18 months, full-time. CAT not mandatory: selection is on your profile, a video essay and interviews. Course fee ₹23 lakh; you get a PGP certificate, not an MBA degree.<br><a href="${goHref("scaler", "planb-email", true)}">Apply to Scaler</a></p>
 <p style="margin:16px 0"><a href="${SITE}${FINDER_PATH}?p=${encodeURIComponent(p)}" style="background:#f9a01b;color:#14110b;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold">See all colleges and exams still open</a></p>
 <p style="color:#888;font-size:12px">You got this because you asked for your shortlist on IPM Careers. Reply to this email if you have a question.</p>
 </div>`;

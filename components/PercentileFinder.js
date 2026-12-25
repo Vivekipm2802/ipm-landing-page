@@ -7,6 +7,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import AppShell from "./AppShell";
 import FbbsCard from "./FbbsCard";
+import ScalerCard from "./ScalerCard";
 import ScoreCheckLink from "./ScoreCheckLink";
 import s from "../pages/MbaForms.module.css";
 import f from "./PercentileFinder.module.css";
@@ -67,7 +68,7 @@ export default function PercentileFinder({ band = null }) {
   const openAdm = useMemo(() => {
     const rows = OPEN_ADMISSION.map((x) => ({ ...x, city: CITY[x.id] || "", st: now ? computeStatus(x, now) : null }))
       .filter((x) => cityMatch(city, x.city) && (!x.st || x.st.key !== "closed"));
-    const rank = (x) => (x.id === "fbbs-ggn" ? 0 : isPartner(x.ref) ? 1 : 2);
+    const rank = (x) => (x.id === "fbbs-ggn" ? 0 : x.id === "scaler-ssb" ? 0.5 : isPartner(x.ref) ? 1 : 2);
     return rows.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   }, [city, now]);
   const exams = useMemo(() => (now ? EXAMS.map((x) => ({ ...x, st: computeStatus(x, now) })).filter((x) => x.st.key === "open" || x.st.key === "closing") : []), [now]);
@@ -186,6 +187,7 @@ export default function PercentileFinder({ band = null }) {
           </div>
 
           <FbbsCard featured src={band ? `pct-${band}` : "pct-finder"} style={{ marginTop: 24 }} />
+          <ScalerCard featured src={band ? `pct-${band}` : "pct-finder"} style={{ marginTop: 14 }} />
 
           <h2 className={f.h2}>No fixed CAT cut-off: they admit on your full profile <span className={f.count}>{openAdm.length}</span></h2>
           <p className={f.note}>These colleges do not print a minimum CAT percentile on their official site, and they also accept other tests (MAT, CMAT, ATMA, state CETs or their own). Shortlisting depends on your score, academics, work experience and interview, so check each college before you pay a fee.</p>

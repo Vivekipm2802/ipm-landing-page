@@ -40,10 +40,11 @@ export default function PlanBPanel({ percentile = null, below = false, lead = nu
         <p className={c.text}>No college we track prints a CAT cut-off this low, but many colleges have no fixed cut-off and admit on your full profile.</p>
       )}
       {near.length > 0 && <p className={c.small}>Just above you: {near.slice(0, 3).map((x) => `${x.name.replace(/ \(.*?\)/, "")} (${x.cat})`).join(", ")}.</p>}
-      <p className={c.small}>Only cut-offs printed on each college's official website. First Bridge Business School, Gurugram welcomes CAT, XAT or GMAT scores but does not require them: application fee ₹1,000 instead of ₹1,500 with code <b>{PARTNER_LINKS.fbbs.coupon}</b>.</p>
+      <p className={c.small}>Only cut-offs printed on each college's official website. First Bridge Business School, Gurugram welcomes CAT, XAT or GMAT scores but does not require them: application fee ₹1,000 instead of ₹1,500 with code <b>{PARTNER_LINKS.fbbs.coupon}</b>. Scaler School of Business, Bengaluru (18-month PGP certificate, ₹23 lakh) selects on profile and interviews, with no CAT score needed.</p>
       <div className={c.actions}>
         <Link className={c.main} href={finder}>See all colleges for {shown} percentile →</Link>
         <a className={c.alt} href={goHref("fbbs", src)} target="_blank" rel="noopener noreferrer nofollow">Apply to First Bridge ↗</a>
+        <a className={c.alt} href={goHref("scaler", src)} target="_blank" rel="noopener noreferrer nofollow">Apply to Scaler ↗</a>
       </div>
       {canOptIn && (
         <div className={c.optin}>

@@ -4,6 +4,7 @@ import { NextSeo } from "next-seo";
 import AppShell from "../components/AppShell";
 import ScoreCheckLink from "../components/ScoreCheckLink";
 import FbbsCard from "../components/FbbsCard";
+import ScalerCard from "../components/ScalerCard";
 
 const FEATURED_ID = "fbbs-ggn"; // First Bridge Business School: pinned first wherever it is open
 import s from "./MbaForms.module.css";
@@ -199,7 +200,7 @@ export default function MbaApplicationForms({ builtAt }) {
   // Next date that matters for each open form: an earlier round (e.g. lower-fee round) or the last date
   const quickApply = useMemo(() => rows
     .filter((r) => isPartner(r.ref) && (r.st.key === "open" || r.st.key === "closing"))
-    .sort((a, b) => (b.id === FEATURED_ID) - (a.id === FEATURED_ID) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"))), [rows]);
+    .sort((a, b) => (b.id === FEATURED_ID) - (a.id === FEATURED_ID) || (b.id === "scaler-ssb") - (a.id === "scaler-ssb") || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999"))), [rows]);
   const closingSoon = useMemo(() => {
     const DAY = 86400000;
     return rows
@@ -311,6 +312,7 @@ export default function MbaApplicationForms({ builtAt }) {
 
         <div className={s.wrap}>
           <FbbsCard featured src="mba-forms-top" style={{ marginTop: "1.25rem" }} />
+          <ScalerCard featured src="mba-forms-top" style={{ marginTop: 14 }} />
 
           {closingSoon.length > 0 && (
             <div className={s.strip}>
