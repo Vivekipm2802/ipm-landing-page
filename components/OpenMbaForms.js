@@ -2,7 +2,7 @@
 // Status is worked out in the browser so the card never shows a stale "open" from a cached page.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MBA_FORMS, computeStatus, fmtDate } from "../lib/mbaForms";
+import { MBA_FORMS, computeStatus, fmtDate, openText } from "../lib/mbaForms";
 import { goHref, isPartner, partnerCoupon } from "../lib/partnerLinks";
 import c from "./OpenMbaForms.module.css";
 
@@ -39,7 +39,7 @@ export default function OpenMbaForms({ percentile = null, src = "cat-tool", titl
               <div className={c.main}>
                 <div className={c.name}>{f.name.replace(/ \(.*?\)/, "")}</div>
                 <div className={c.meta}>
-                  {f.deadline ? <span className={f.st.key === "closing" ? c.urgent : ""}>Last date {fmtDate(f.deadline)}</span> : <span>Open · no fixed last date</span>}
+                  {f.deadline ? <span className={f.st.key === "closing" ? c.urgent : ""}>Last date {fmtDate(f.deadline)}</span> : <span>{openText(f)}</span>}
                   {partnerCoupon(f.ref) ? <span> · Code <b className={c.code}>{partnerCoupon(f.ref).code}</b>{partnerCoupon(f.ref).text && partnerCoupon(f.ref).text !== "use it while applying" && partnerCoupon(f.ref).text !== "source code" ? ` (${partnerCoupon(f.ref).text})` : ""}</span> : f.catNote && <span> · {f.catNote}</span>}
                 </div>
               </div>

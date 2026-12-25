@@ -8,7 +8,7 @@ import ScalerCard from "../components/ScalerCard";
 
 const FEATURED_ID = "fbbs-ggn"; // First Bridge Business School: pinned first wherever it is open
 import s from "./MbaForms.module.css";
-import { MBA_FORMS, TYPES, CHECKED_ON, computeStatus, fmtDate } from "../lib/mbaForms";
+import { MBA_FORMS, TYPES, CHECKED_ON, computeStatus, fmtDate, openText } from "../lib/mbaForms";
 import { sendLeadToCrm } from "../lib/crm";
 import { goHref, isPartner, partnerCoupon, partnerTip } from "../lib/partnerLinks";
 
@@ -335,7 +335,7 @@ export default function MbaApplicationForms({ builtAt }) {
                 {quickApply.map((r) => (
                   <a key={r.id} className={s.stripItem} href={goHref(r.ref, "mba-forms-strip")} target="_blank" rel="noopener noreferrer nofollow" style={{ textDecoration: "none" }}>
                     <div className={s.stripName}>{r.name.replace(/ \(.*\)/, "")}</div>
-                    <div className={s.stripMeta}>{partnerCoupon(r.ref) ? `Code ${partnerCoupon(r.ref).code}` : r.deadline ? `Last date ${fmtDate(r.deadline)}` : "Open · no fixed last date"} · Apply ↗</div>
+                    <div className={s.stripMeta}>{partnerCoupon(r.ref) ? `Code ${partnerCoupon(r.ref).code}` : r.deadline ? `Last date ${fmtDate(r.deadline)}` : openText(r, now)} · Apply ↗</div>
                   </a>
                 ))}
               </div>

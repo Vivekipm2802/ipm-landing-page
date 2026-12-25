@@ -17,7 +17,8 @@ export default function ScalerCard({ src = "cat-site", style, featured = false }
         <span className={early ? s.dateHot : s.date}>{early ? "Early bird: apply by 27 Dec 2026" : "2027 intake"}</span>
       </div>
       <p className={s.text}>
-        {featured ? "18-month, full-time" : "Scaler School of Business, Bengaluru: 18-month, full-time"} PGP in Management &amp; Tech with a 3 to 6 month internship.
+        {featured ? "18-month, full-time" : "Scaler School of Business, Bengaluru: 18-month, full-time"}{" "}
+        PGP in Management &amp; Tech with a 3 to 6 month internship.
         Selection is on your profile, a video essay and interviews. CAT is not mandatory. Course fee ₹23 lakh; you get a PGP certificate, not an MBA degree.
       </p>
       <div className={s.chips}>
